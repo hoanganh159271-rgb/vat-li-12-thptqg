@@ -1,9 +1,23 @@
 /* Service Worker — Hỗ trợ chạy 100% ngoại tuyến & tự cập nhật khi có mạng */
-var CACHE_NAME = 'vatli12-gdpt2018-v12';
+var CACHE_NAME = 'vatli12-gdpt2018-v13';
 
 var PRECACHE_URLS = [
   './',
   './index.html',
+  './van.html',
+  './assets/van.css',
+  './assets/van-art.svg',
+  './assets/van.js',
+  './assets/van-a.js',
+  './assets/van-b.js',
+  './assets/van-c.js',
+  './assets/van-test.js',
+  './assets/van-examples.js',
+  './assets/van-fonts/be-vietnam-pro-regular.woff2',
+  './assets/van-fonts/be-vietnam-pro-medium.woff2',
+  './assets/van-fonts/be-vietnam-pro-semibold.woff2',
+  './assets/van-fonts/be-vietnam-pro-bold.woff2',
+  './assets/van-fonts/literata.woff2',
   './manifest.json',
   './assets/style.css',
   './assets/common.js',
@@ -52,7 +66,7 @@ self.addEventListener('activate', function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(
-        keys.filter(function (k) { return k !== CACHE_NAME; }).map(function (k) {
+        keys.filter(function (k) { return k.startsWith('vatli12-gdpt2018-') && k !== CACHE_NAME; }).map(function (k) {
           return caches.delete(k);
         })
       );
@@ -65,7 +79,7 @@ self.addEventListener('activate', function (event) {
 self.addEventListener('fetch', function (event) {
   if (event.request.method !== 'GET') return;
   var reqUrl = new URL(event.request.url);
-  if (reqUrl.origin !== self.location.origin) return;
+  if (reqUrl.origin !== self.location.origin || !event.request.url.startsWith(self.registration.scope)) return;
 
   /* Network-First: có mạng luôn lấy bản cập nhật mới nhất, mất mạng trả từ cache */
   event.respondWith(
@@ -91,3 +105,4 @@ self.addEventListener('fetch', function (event) {
     })
   );
 });
+

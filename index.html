@@ -3,17 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hệ sinh thái ôn thi Vật lí 12 — GDPT 2018 (Ngoại tuyến)</title>
+  <title>Ôn thi THPT · Vật lí 12 và Ngữ văn</title>
   <meta name="theme-color" content="#184E8A">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
   <link rel="stylesheet" href="./assets/style.css">
+  <style>
+  .go-van{display:flex;align-items:center;gap:18px;justify-content:space-between;background:#e6f2e8 url("./assets/van-art.svg") no-repeat right bottom;background-size:auto 118%;border-radius:17px;color:#133e3b;padding:20px 33% 20px 24px;margin-bottom:20px;line-height:1.55;text-decoration:none}
+  .go-van strong{font:700 23px/1.45 Georgia,serif;display:block}.go-van span{font-size:15px}.go-van b{border-radius:12px;background:#10675c;color:white;padding:12px 16px;white-space:nowrap}.go-van:hover b{background:#0c524a}
+  @media(max-width:970px){.go-van{padding:18px 35% 18px 18px;flex-direction:column;align-items:flex-start;gap:10px;background-size:40% auto}.go-van strong{font-size:21px}.go-van b{font-size:14px;padding:10px 15px}}
+  @media(max-width:580px){.go-van{padding-right:16px;background-size:49% auto}.go-van span{display:block;width:65%;font-size:14px}}
+  </style>
 </head>
 <body class="study-home">
   <header class="topbar">
     <div class="wrap topbar-inner">
-      <a href="./index.html" class="brand-link"><img src="./assets/icon.svg" width="34" height="34" alt=""> Ôn thi Vật lí 12</a>
+      <a href="./index.html" class="brand-link"><img src="./assets/icon.svg" width="34" height="34" alt=""> Ôn thi THPT</a>
       <div class="topbar-actions">
+        <a class="btn btn-sm" href="./van.html">Ngữ văn →</a>
         <button type="button" id="ly-export-json" class="btn btn-sm">Xuất sao lưu</button>
         <button type="button" id="ly-import-trigger" class="btn btn-sm">Nhập sao lưu</button>
         <input type="file" id="ly-import-json" accept="application/json,.json" hidden>
@@ -23,6 +30,7 @@
   </header>
 
   <main class="wrap page-main">
+    <a href="./van.html" class="go-van"><div><strong>Ngữ văn · Đọc sâu, viết rõ ý</strong><span>20 chuyên đề, sổ diễn đạt và đề luyện 120 phút</span></div><b>Vào học →</b></a>
     <section class="study-hero" aria-labelledby="study-title">
       <div class="study-intro">
         <p class="study-kicker">Chương 1 &amp; 2 · GDPT 2018</p>

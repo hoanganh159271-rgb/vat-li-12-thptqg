@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ngữ văn · Ôn thi THPT</title>
+<meta name="description" content="Luyện đọc hiểu, tìm ý, viết đoạn 200 chữ và bài 600 chữ. Tự đối chiếu bài làm theo tiêu chí và luyện đề Ngữ văn 120 phút.">
+<meta name="theme-color" content="#126359">
+<link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+<link rel="manifest" href="./manifest.json">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ly12_theme')==='dark'?'dark':'light'}catch{}</script>
+<link rel="stylesheet" href="./assets/van.css">
+<style>
+:root{--bg:#f6f8fa;--ink:#172e47;--card:#fff;--muted:#586b7e;--line:#dfe6ec;color-scheme:light}
+html[data-theme=dark]{--ink:#e8f1f9;--muted:#afc1d2;--line:#334859;--card:#1a2b39;--bg:#11202d;color-scheme:dark}
+body{background:var(--bg);margin:0;font:400 16px/1.6 Be,system-ui,sans-serif;color:var(--ink)}
+header{border-bottom:1px solid var(--line);background:var(--card)}nav,main,footer{width:min(1200px,92%);margin:auto}
+nav,nav a{display:flex;align-items:center;gap:12px}nav{min-height:76px}nav a,nav button{font:600 15px Be,system-ui,sans-serif;color:var(--ink);min-height:44px;cursor:pointer;text-decoration:none}
+nav button{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:0 14px}nav a:first-child{font-size:20px;font-weight:700;letter-spacing:-.04em;margin-right:auto}nav a:hover,nav button:hover{color:#218377}main{padding:30px 0 48px;min-height:70vh}footer{border-top:1px solid var(--line);padding:20px 0 35px;color:var(--muted);font-size:14px}
+@media(max-width:560px){nav{min-height:66px;gap:10px}nav a:first-child{font-size:17px;gap:5px}nav img{width:28px;height:28px}nav a,nav button{font-size:14px}nav button{padding:0 9px}main{padding-top:18px}}
+@media(max-width:359px){nav img{display:none}nav a:first-child{font-size:15px}}
+</style>
+</head>
+<body>
+<header><nav aria-label="Chọn môn"><a href="./index.html"><img width="36" height="36" src="./assets/icon.svg" alt="">Ôn thi THPT</a>
+<a href="./index.html">Vật lí 12</a><button id="theme" type="button">Chế độ tối</button></nav></header>
+<main><noscript>Bật JavaScript để xem bài và luyện viết.</noscript></main>
+<footer>Bài làm được lưu trong trình duyệt này. Bạn có thể tải bài viết ở mục “Bài của mình”.</footer>
+<script src="./assets/van-a.js"></script>
+<script src="./assets/van-b.js"></script>
+<script src="./assets/van-c.js"></script>
+<script src="./assets/van-test.js"></script>
+<script src="./assets/van-examples.js"></script>
+<script src="./assets/van.js"></script>
+<script>
+window.VAN_PUBLIC=true;
+const root=document.documentElement, theme=document.getElementById('theme');
+function label(){theme.textContent=root.dataset.theme==='dark'?'Chế độ sáng':'Chế độ tối'}
+theme.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('ly12_theme',root.dataset.theme)}catch{}label()};
+function show(){
+ const a=location.hash.slice(1);
+ Literature.mount(document.querySelector('main'),{tab:['words','key','test','mine'].includes(a)?a:'hoc',id:a,
+ openPage(id){if('#'+id===location.hash)return false;location.hash=id;return true}});
+ window.scrollTo(0,0)
+}
+window.addEventListener('hashchange',show);label();show();
+if('serviceWorker' in navigator && location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body>
+</html>
