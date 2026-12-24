@@ -18,7 +18,7 @@ const passage=(p,i)=>p.extra?.[i]?.trim()||'';
 const head=(p,i,s,printing)=>`<div class="ps-label"><b>${e(label(p,i))}</b><small>${fmt(p.items[i][1])} điểm</small>${printing||s?.test&&(s.test.id||'sach')===p.id?'':VanLab.star(p.id+'.'+i,s?.lab?.[p.id+'.'+i]?.pin)}</div>`;
 const prompt=(p,i)=>`<p class="ps-prompt vs-prompt">${VanStudy.cueWords(p.items[i][0])}</p>`;
 const outline=VanStudy.outline;
-const focused=(p,k,i)=>url(p,k)+(k&&k!=='doc'&&i!=null&&p.items.length>1?'-'+(i+1):'');
+const focused=(p,k,i)=>i!=null&&p.items.length>1?url(p)+'-'+k+'-'+(i==='dh'?'dh':i+1):url(p,k);
 function crossLinks(p,k,i){
  return `<div class="vs-cross"><a href="${VanLab.path(p,i)}">${VanStudy.icon("write",16)} Viết thử</a>${Object.entries(pages).filter(([t])=>t!=='doc'&&t!==k).map(([t,n])=>`<a href="${focused(p,t,i)}">${VanStudy.icon(t,16)} ${n}</a>`).join('')}</div>`
 }
@@ -30,14 +30,14 @@ function block(p,k,i,printing,s){
 }
 function contents(p,k,focus=null,s=null,printing=false){
  return (k==='doc'&&p.text?.trim()?`<section class="ps-source"><h3>Ngữ liệu</h3>${text(p.text)}</section>`:'')+p.items.map((q,i)=>{
- if(focus!==null&&focus!==i)return '';
+ if(focus==='dh'?i>=5:focus!==null&&focus!==i)return '';
  const intro=full(p)&&[0,5].includes(i)?`<h3 class="ps-sec">${i===0?'I. Đọc hiểu':'II. Viết'} · ${fmt(p.items.slice(i,i?undefined:5).reduce((t,x)=>t+x[1],0))} điểm</h3>`:'';
  return intro+`<section class="ps-q">${head(p,i,s,printing)}${block(p,k,i,printing,s)}${printing||(s?.test&&(s.test.id||'sach')===p.id)?'':crossLinks(p,k,i)}</section>`
  }).join('')
 }
 let filter='all',query='';
 const index=new Map();
-function indexed(p){if(!index.has(p.id))index.set(p.id,fold([p.title,p.source,p.text,...(p.extra||[]),...p.items.map(i=>i[0])].join(' ')));return index.get(p.id)}
+function indexed(p){if(!index.has(p.id))index.set(p.id,fold([p.title,p.source,p.text,VanGenres.paperText(p),...(p.extra||[]),...p.items.map(i=>i[0])].join(' ')));return index.get(p.id)}
 function tiles(s){
  const q=fold(query.trim());
  const list=[...papers].sort((a,b)=>Number(full(b))-Number(full(a))).filter(p=>(filter==='all'||kind(p)===filter)&&(!q||indexed(p).includes(q)));
@@ -47,32 +47,33 @@ function tiles(s){
  return `<article class="ps-card ps-${kind(p)}">
  <a tabindex="-1" aria-hidden="true" class="vs-cover" href="${url(p)}">${VanScene(p.id)}</a><div><span class="ps-tag">${full(p)?(p.minutes||120)+' phút':fmt(sum(p))+' điểm'}</span><small>${busy?'Đang làm':count?'Đã nộp '+count+' lần':p.items.length+' câu'}</small></div>
  <h3><a href="${url(p)}">${e(p.title)}</a></h3><p>${e(p.source)}</p>
- <div class="ps-links"><a href="${url(p)}" aria-label="Xem đề ${e(p.title)}">Xem đề →</a><a href="${url(p,'cham')}">Chấm</a><a href="${url(p,'dan')}">Dàn ý</a><a href="${url(p,'mau')}">Mẫu</a></div></article>`
+ ${VanGenres.summary(p,s)}<div class="ps-links"><a href="${url(p)}" aria-label="Xem đề ${e(p.title)}">Xem đề →</a><a href="${url(p,'cham')}">Chấm</a><a href="${url(p,'dan')}">Dàn ý</a><a href="${url(p,'mau')}">Mẫu</a></div></article>`
  }).join('')||'<p>Chưa tìm thấy đề phù hợp. Thử tên tác phẩm hoặc tên tỉnh.</p>'
 }
 function catalog(s){
- return `<div class="ps"><div class="ps-banner"><div><span class="veye">ĐỀ THI VÀ BÀI LUYỆN</span><h2>Kho đề Ngữ văn</h2><p>${papers.filter(full).length} đề 10 điểm và ${papers.filter(p=>!full(p)).length} bài luyện từng phần. Mở từng đề để xem hướng dẫn chấm, dàn ý và bài mẫu.</p><div class="vl-banner-actions"><a class="vb primary" href="${url()}-luyen">${VanStudy.icon("write")} Luyện từng câu</a>${VanStudy.memoryBanner(s)}</div></div></div>
- <div class="ps-controls"><div class="vchips">${Object.entries(typeName).filter(([id])=>id==='all'||papers.some(p=>id===kind(p))).map(([id,name])=>`<button class="vb ${filter===id?'on':''}" data-v="psfilter" data-which="${id}" aria-pressed="${filter===id}">${name}</button>`).join('')}</div><input id="ps-search" type="search" aria-label="Tìm đề" value="${e(query)}" placeholder="Tìm tên đề, tỉnh, tác giả…"></div>
+ return `<div class="ps"><div class="ps-banner"><div><span class="veye">ĐỀ THI VÀ BÀI LUYỆN</span><h2>Kho đề Ngữ văn</h2><p>${papers.filter(full).length} đề 10 điểm và ${papers.filter(p=>!full(p)).length} bài luyện từng phần. Chọn một phần để tìm theo thể loại và khía cạnh, hoặc mở trọn đề bên dưới.</p><div class="vl-banner-actions"><a class="vb primary" href="${url()}-luyen">${VanStudy.icon("write")} Luyện từng câu</a>${VanStudy.memoryBanner(s)}</div></div></div>
+ ${VanGenres.switcher()}<div class="ps-controls"><div class="vchips">${Object.entries(typeName).filter(([id])=>id==='all'||papers.some(p=>id===kind(p))).map(([id,name])=>`<button class="vb ${filter===id?'on':''}" data-v="psfilter" data-which="${id}" aria-pressed="${filter===id}">${name}</button>`).join('')}</div><input id="ps-search" type="search" aria-label="Tìm đề" value="${e(query)}" placeholder="Tìm tác phẩm, tỉnh, dạng bài…"></div>
  <div class="ps-grid" id="ps-cards" aria-live="polite">${tiles(s)}</div></div>`
 }
 function view(route,s){
+ if(VanGenres.isGroup(route))return VanGenres.browse(route,s);
  if(route==='de-on')return VanStudy.deck(s);
  if(route.split('-')[1]==='luyen')return VanLab.bank(route,s);
  if(route.split('-')[2]==='luyen')return VanLab.practice(route,s);
  const [,id,key,number]=route.split('-');
  if(!id||!papers.some(p=>p.id===id))return catalog(s);
  const p=get(id),k=Object.hasOwn(pages,key)?key:'doc';
- const focus=Number.isInteger(+number)&&+number>0&&+number<=p.items.length&&k!=='doc'?+number-1:null;
+ const focus=number==='dh'&&VanGenres.hasReading(p)?'dh':Number.isInteger(+number)&&+number>0&&+number<=p.items.length?+number-1:null;
  const taking=s.test&&get(s.test.id)?.id===id;
  const lock=taking&&k!=='doc';
  const controls=full(p)?(s.test?`<button class="vb primary" data-v="tab" data-which="test">${taking?'Tiếp tục thi':'Về đề đang làm'} →</button>`:`<button class="vb primary" data-v="psstart" data-which="${id}">Thi thử ${p.minutes||120} phút</button>`):'';
  return `<div class="ps"><div class="vhead"><a class="vb link" href="${url()}">← Kho đề</a><div class="vactions">${!taking?'<button class="vb" data-v="psprint">In / lưu PDF</button>':''}${controls}</div></div>
  <article class="ps-sheet"><div class="ps-top"><div><span class="veye">${nfo(p)}</span><h2>${e(p.title)}</h2><p>${e(p.source)}</p></div><div class="vs-header-image">${VanScene(p.id)}</div></div>
  <nav class="ps-tabs" aria-label="Nội dung của đề">${Object.entries(pages).map(([t,n])=>`<a href="${focused(p,t,focus)}" ${k===t?'aria-current="page"':''}>${VanStudy.icon(t)}${n}</a>`).join('')}</nav>
- <div class="ps-paper">${lock?'<p class="vcaution">Bạn đang thi đề này. Hãy nộp bài để mở phần đối chiếu.</p>':`<details class="vs-info"><summary>Nguồn và cách tính điểm</summary><div class="vbody"><p>${e(p.note)}</p>Chấp nhận cách diễn đạt khác có căn cứ và đúng yêu cầu.</div></details>
- ${k!=='doc'&&p.items.length>1?`<nav class="ps-jump" aria-label="Chọn câu"><a href="${url(p,k)}" ${focus===null?'aria-current="true"':''}>Tất cả</a>${p.items.map((x,i)=>`<a href="${url(p,k)+'-'+(i+1)}" ${focus===i?'aria-current="true"':''}>${e(label(p,i))}</a>`).join('')}</nav>`:''}
+ <div class="ps-paper">${lock?'<p class="vcaution">Bạn đang thi đề này. Hãy nộp bài để mở phần đối chiếu.</p>':`${focus!==null?VanGenres.context(p,focus==='dh'?0:focus,s):''}<details class="vs-info"><summary>Nguồn và cách tính điểm</summary><div class="vbody"><p>${e(p.note)}</p>Chấp nhận cách diễn đạt khác có căn cứ và đúng yêu cầu.</div></details>
+ ${(k!=='doc'||focus!==null)&&p.items.length>1?`<nav class="ps-jump" aria-label="Chọn câu"><a href="${url(p,k)}" ${focus===null?'aria-current="true"':''}>Tất cả</a>${VanGenres.hasReading(p)&&p.items.length>5?`<a href="${focused(p,k,'dh')}" ${focus==='dh'?'aria-current="true"':''}>Đọc hiểu</a>`:''}${p.items.map((x,i)=>`<a href="${focused(p,k,i)}" ${focus===i?'aria-current="true"':''}>${e(label(p,i))}</a>`).join('')}</nav>`:''}
  ${k==='cham'?'<small class="vs-disclaimer">Tự đối chiếu theo điểm tối đa của từng ý. Chấp nhận cách diễn đạt tương đương có căn cứ.</small>':''}${contents(p,k,focus,s)}`}</div></article>
- <div class="ps-bottom"><a class="vb" href="${url()}">← Kho đề</a>${k==='mau'?`<a class="vb primary" href="${url(p)}">Đọc lại đề ↑</a>`:`<a class="vb primary" href="${focused(p,Object.keys(pages)[Object.keys(pages).indexOf(k)+1],focus)}">${Object.values(pages)[Object.keys(pages).indexOf(k)+1]} →</a>`}</div></div>`
+ <div class="ps-bottom"><a class="vb" href="${url()}">← Kho đề</a>${k==='mau'?`<a class="vb primary" href="${focused(p,'doc',focus)}">Đọc lại đề ↑</a>`:`<a class="vb primary" href="${focused(p,Object.keys(pages)[Object.keys(pages).indexOf(k)+1],focus)}">${Object.values(pages)[Object.keys(pages).indexOf(k)+1]} →</a>`}</div></div>`
 }
 function print(route){
  const p=get(route.split('-')[1]),box=document.createElement('section');

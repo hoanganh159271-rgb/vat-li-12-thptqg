@@ -15,7 +15,8 @@ const busy=(p,s)=>!!s.test&&(s.test.id||'sach')===p.id;
 let cache,find='',topic='all',limit=12;
 const all=()=>cache??=VAN_PAPERS.flatMap(p=>p.items.map(([prompt,pts,criteria],i)=>{
  const [tag,trap,fix]=VAN_TIPS[p.id][i],id=key(p,i);
- return {p,i,id,tag,pts,criteria,prompt,trap,fix,hay:norm([p.title,p.source,prompt,names[tag],...VAN_MAPS[p.id][i].heads].join(' '))}
+ const unit=VanGenres.find(p,i);
+ return {p,i,id,tag,pts,criteria,prompt,trap,fix,unit,hay:norm([p.title,p.source,prompt,VanGenres.keywords(unit),names[tag],...VAN_MAPS[p.id][i].heads].join(' '))}
 }));
 function rows(s){
  const last=new Map();
@@ -38,10 +39,10 @@ const state=x=>x.sua?'Cần sửa':x.nhap?'Đang viết':x.xong?'Đã tự chấ
 const tally=(list,k)=>list.filter(x=>x[k]).length;
 function listHTML(list,cat){
  const text=norm(find);
- const found=list.filter(x=>x[cat]&&(topic==='all'||x.tag===topic)&&(!text||x.hay.includes(text)));
+ const found=list.filter(x=>x[cat]&&(topic==='all'||x.tag===topic||x.unit?.key===topic)&&(!text||x.hay.includes(text)));
  if(cat!=='all')found.sort((a,b)=>(b.w.at||b.exam?.at||0)-(a.w.at||a.exam?.at||0));
- return `<div class="vl-sub"><small role="status">${found.length} câu${topic==='all'?'':' · '+names[topic]}</small>${text||topic!=='all'?btn('clear','Bỏ lọc','','link'):''}</div>
- <div class="vl-list">${found.slice(0,limit).map(({p,i,id,tag,pts,prompt,missing,w,...rest})=>`<article><a class="vl-line" href="${path(p,i)}"><span class="vl-kind">${names[tag]} · ${fmt(pts)} đ</span>
+ return `<div class="vl-sub"><small role="status">${found.length} câu${topic==='all'?'':' · '+(names[topic]||VanGenres.format(topic))}</small>${text||topic!=='all'?btn('clear','Bỏ lọc','','link'):''}</div>
+ <div class="vl-list">${found.slice(0,limit).map(({p,i,id,tag,pts,prompt,missing,w,...rest})=>`<article><a class="vl-line" href="${path(p,i)}"><span class="vl-kind">${esc(VanGenres.label(rest.unit))} · ${esc(rest.unit.part==='doc'?names[tag]:rest.unit.aspect)} · ${fmt(pts)} đ</span>
  <strong>${esc(p.title)} · ${esc(VanShelf.label(p,i))}</strong><span class="vl-snippet">${esc(prompt)}</span>
  ${missing.length?`<span class="vl-gap">Cần sửa · ${esc(missing[0])}</span>`:state(rest)?`<small>${state(rest)}</small>`:''}</a>${star(id,w.pin)}</article>`).join('')||
  `<p class="vbox">${find||topic!=='all'?'Không thấy câu phù hợp. Thử rút ngắn từ khóa.':({sua:'Câu bỏ trống hoặc thiếu điểm khi tự chấm sẽ hiện ở đây.',ghim:'Chọn ☆ Ghim cạnh câu bạn muốn đọc lại.',nhap:'Viết vài ý hoặc một câu trả lời để lưu nháp.',xong:'Viết xong và chọn “Ghi nhận tự chấm” để lưu kết quả.'})[cat]||'Chưa có câu phù hợp.'} <a class="vb link" href="${indexURL()}">Tất cả câu hỏi →</a></p>`}</div>
@@ -51,7 +52,7 @@ function bank(route,s){
  const raw=route.split('-')[2],cat=Object.hasOwn(cats,raw)?raw:'all',list=rows(s);
  return `<section class="ps vl-bank" data-cat="${cat}"><div class="vl-title"><div><span class="veye">LUYỆN THEO KĨ NĂNG</span><h2>Luyện từng câu</h2><p>Chọn dạng bài, viết thử rồi tự chấm. Bản nháp lưu trên trình duyệt này.</p></div><div class="vl-img">${VanScene('p13')}</div></div>
  <div class="vl-filters"><nav class="vl-status" aria-label="Trạng thái luyện tập">${Object.entries(cats).map(([id,label])=>`<a data-cat-link="${id}" href="${indexURL(id)}" ${cat===id?'aria-current="page"':''}>${label} <b>${tally(list,id)}</b></a>`).join('')}</nav>
- <div class="vl-tools"><input type="search" id="vl-search" value="${esc(find)}" aria-label="Tìm câu hỏi" placeholder="Tìm câu hỏi, tác phẩm, tỉnh…"><select id="vl-skill" aria-label="Dạng câu hỏi">${Object.entries({all:'Tất cả dạng bài',...names}).map(([id,name])=>`<option value="${id}" ${topic===id?'selected':''}>${name} (${list.filter(x=>x[cat]&&(id==='all'||x.tag===id)).length})</option>`).join('')}</select></div></div>
+ <div class="vl-tools"><input type="search" id="vl-search" value="${esc(find)}" aria-label="Tìm câu hỏi" placeholder="Tìm câu hỏi, tác phẩm, tỉnh…"><select id="vl-skill" aria-label="Dạng câu hỏi"><option value="all">Tất cả dạng bài (${tally(list,cat)})</option>${VanGenres.filters(list.filter(x=>x[cat]),topic)}<optgroup label="Kĩ năng">${Object.entries(names).map(([id,name])=>`<option value="${id}" ${topic===id?'selected':''}>${name} (${list.filter(x=>x[cat]&&x.tag===id).length})</option>`).join('')}</optgroup></select></div></div>
  ${s.test?'<small>Đề đang thi được tạm ẩn đến khi bạn nộp bài.</small>':''}<div class="vl-results">${listHTML(list,cat)}</div></section>`
 }
 function home(s,mini=false){
@@ -72,7 +73,7 @@ const warning=(p,i)=>{
 };
 const prevNext=(x,list)=>{
  const here=list.findIndex(y=>x.id===y.id),a=list[here-1],b=list[here+1];
- return `<nav class="vl-switch" aria-label="Câu cùng dạng">${a?`<a href="${path(a.p,a.i)}">← Câu trước</a>`:'<span></span>'}<small>${names[x.tag]} · ${here+1}/${list.length}</small>${b?`<a href="${path(b.p,b.i)}">Câu tiếp →</a>`:`<a href="${indexURL()}">Chọn câu →</a>`}</nav>`
+ return `<nav class="vl-switch" aria-label="Câu cùng dạng">${a?`<a href="${path(a.p,a.i)}">← Câu trước</a>`:'<span></span>'}<small>${x.unit.part==='doc'?'Đọc hiểu':esc(VanGenres.label(x.unit))} · ${here+1}/${list.length}</small>${b?`<a href="${path(b.p,b.i)}">Câu tiếp →</a>`:`<a href="${indexURL()}">Chọn câu →</a>`}</nav>`
 };
 function words(x){
  const target=x.prompt.match(/(?:khoảng\s*)?(\d+)\s*(?:chữ|từ)/iu)?.[1];
@@ -91,7 +92,7 @@ function practice(route,s){
  if(!x)return `<section class="ps"><p class="vcaution">${s.test&&(s.test.id||'sach')===id?'Đề này đang làm. Nộp bài để mở phần luyện và đáp án.':'Câu hỏi này không có trong kho đề.'}</p><a class="vb" href="${indexURL()}">Chọn câu khác →</a></section>`;
  const {p,i,tag,w,prompt,pts,exam}=x,extra=VanShelf.passage(p,i),src=[extra,p.text].filter(Boolean);
  return `<section class="ps vl-work" data-key="${x.id}"><div class="vhead"><a class="vb link" href="${indexURL()}">← Luyện từng câu</a><div>${star(x.id,w.pin)}<a class="vb link" href="${VanShelf.url(p)}">Đọc trọn đề ↗</a></div></div>
- <div class="vl-title"><div><span class="veye">${names[tag]} · ${esc(VanShelf.label(p,i))} · ${fmt(pts)} điểm</span><h2>${esc(p.title)}</h2><p class="vs-prompt">${VanStudy.cueWords(prompt)}</p></div><div class="vl-img">${VanScene(p.id)}</div></div>
+ ${VanGenres.context(p,i,s,true)}<div class="vl-title"><div><span class="veye">${x.unit.part==='doc'?names[tag]:esc(x.unit.aspect)} · ${esc(VanShelf.label(p,i))} · ${fmt(pts)} điểm</span><h2>${esc(p.title)}</h2><p class="vs-prompt">${VanStudy.cueWords(prompt)}</p></div><div class="vl-img">${VanScene(p.id)}</div></div>
  <div class="vl-columns"><details class="vl-reading" ${matchMedia('(min-width:861px)').matches?'open':''}><summary>Đọc ngữ liệu</summary>
  <div class="vl-quote-row">${btn('quote','Trích vào bài')}<small role="status">Bôi đen chi tiết cần dẫn rồi bấm nút.</small></div>
  <div class="vl-source" tabindex="0">${src.map((t,j)=>`${extra?'<b>'+(j?'Văn bản chung':'Ngữ liệu kèm câu')+'</b>':''}<div class="vtext">${esc(t)}</div>`).join('')}</div></details>
@@ -104,7 +105,7 @@ function practice(route,s){
  ${VanStudy.criteria(p,i)}<p class="vl-feedback" role="status">${esc(feedback(x))}</p>${btn('done','Ghi nhận tự chấm','','primary')}
  ${warning(p,i)}<details><summary>Xem dàn ý</summary><div class="vbody">${VanStudy.outline(p,i)}</div></details>
  <details><summary>Đọc bài mẫu</summary><div class="vbody">${VanStudy.resultText(p,i)}</div></details></div></details></div></div>
- ${prevNext(x,available.filter(y=>y.tag===tag))}</section>`
+ ${prevNext(x,available.filter(y=>x.unit.part==='doc'?y.unit===x.unit:y.unit.key===x.unit.key))}</section>`
 }
 function restore(host,s){
  for(const box of host.querySelectorAll('.vs-rubric[data-qid]')){
