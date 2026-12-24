@@ -1,6 +1,7 @@
 (function(){
 'use strict';
-const data=window.VAN_LESSONS||[], notes=[], test=window.VAN_TEST;
+const data=window.VAN_LESSONS||[], notes=[], shelf=window.VanShelf;
+let shelfPage="de";
 const KEY='thpt.van.v1', day=86400000, sections={doc:'Đọc hiểu',doan:'Đoạn 200 chữ',bai:'Bài 600 chữ'};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tags=(a,tag='ol')=>`<${tag}>${a.map(s=>`<li>${esc(s)}</li>`).join('')}</${tag}>`;
@@ -21,13 +22,13 @@ const fold=v=>String(v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/
 function btn(act,txt,kind='',val=''){return `<button type="button" class="vb ${kind}" data-v="${act}" data-which="${esc(val)}">${txt}</button>`}
 function goLesson(id,label='Bắt đầu viết',cls='primary'){return btn('lesson',label,cls,id)}
 function nav(){
- const tabs=[['hoc','Lộ trình'],['mine','Bài của mình'],['words','Sổ diễn đạt'],['key','Cách chấm'],['test','Thi thử 120 phút']];
+ const tabs=[['hoc','Lộ trình'],['de','Kho đề'],['mine','Bài của mình'],['words','Sổ diễn đạt'],['key','Cách chấm'],['test','Phòng thi']];
  return `<div class="vnav" aria-label="Các mục Ngữ văn">${tabs.map(([id,name])=>btn('tab',name,tab===id?'on':'',id)).join('')}</div>`
 }
 function hero(){
  const rec=suggest();return `<section class="vhero"><div><span class="veye">NGỮ VĂN · TỐT NGHIỆP THPT</span>
  <h1>Đọc sâu, viết rõ ý</h1><p>${esc(rec?.title||'Từ một chi tiết nhỏ đến một lập luận có sức nặng.')}</p>
- <div class="vactions">${rec?goLesson(rec.id,due().length?'Ôn bài đến hạn →':pending()?'Viết tiếp →':'Bắt đầu học →'):''}${btn('tab',s.test?'Tiếp tục thi':'Thi thử 120 phút','pale','test')}</div></div></section>`}
+ <div class="vactions">${rec?goLesson(rec.id,due().length?'Ôn bài đến hạn →':pending()?'Viết tiếp →':'Bắt đầu học →'):''}${btn('tab',s.test?'Tiếp tục thi →':'Mở kho đề →','pale',s.test?'test':'de')}</div></div></section>`}
 function list(){
  let arr=data.filter(l=>filter==='all'||l.kind===filter);
  return `<div class="vcols"><section><div class="vhead"><h2>Chuyên đề luyện viết</h2><small>${done().length}/${data.length} đã luyện</small></div>
@@ -54,7 +55,7 @@ function mine(){
  ${notes.length?'<p>Nhận xét dựa trên những phần đọc được. Ghi chép trên lớp có thể xen với bài tự làm nên đây là gợi ý luyện, không phải điểm số.</p>':''}
  ${notes.map((n,i)=>detail('Trang '+esc(n.pages)+' · '+esc(by(n.lesson)?.title||'Gợi ý'),`<p>${esc(n.evidence)}</p><h4>Điểm mạnh</h4><p>${esc(n.strength)}</p><h4>Cần luyện</h4><p>${esc(n.focus)}</p><div class="vquote">${esc(n.exercise)}</div><div class="vactions">${goLesson(n.lesson,'Luyện ngay') }${scan(n.pages)}</div>`,i===0)).join('')}
  ${notes.length?'<h2>Bài viết đã lưu</h2>':''}${data.filter(l=>s.work[l.id]?.draft||s.work[l.id]?.plan?.some(Boolean)).map(l=>goLesson(l.id,esc(l.title)+' · '+count(s.work[l.id].draft)+' chữ','link')).join('')||'<p>Viết trong một chuyên đề để lưu bản nháp ở đây.</p>'}
- ${s.results.length?'<h2>Bài thi đã nộp</h2>'+s.results.map((r,i)=>btn('result',new Date(r.at).toLocaleString('vi-VN')+' · '+fmt(score(r))+'/10 tự đối chiếu','link',i)).join(''):''}
+ ${s.results.length?'<h2>Bài thi đã nộp</h2>'+s.results.map((r,i)=>btn('result',esc(shelf.get(r.id).title)+' · '+new Date(r.at).toLocaleString('vi-VN')+' · '+fmt(score(r))+'/10 tự đối chiếu','link',i)).join(''):''}
  </section><aside><section class="vbox"><h3>Tiến độ</h3><p>${done().length} chuyên đề đã luyện · ${due().length} đến hạn.</p>${reviews()}</section>
  <section class="vbox"><h3>Bản lưu riêng</h3><p>Bài viết chỉ lưu trong trình duyệt trên thiết bị này. Hãy tải bản sao trước khi xóa dữ liệu trình duyệt.</p>${btn('download','Tải toàn bộ bài viết')}</section></aside></div>`
 }
@@ -135,33 +136,34 @@ function tick(){
 }
 function score(r){return r.points.reduce((sum,x,i)=>sum+(r.answers[Math.floor(i/10)]?.trim()?Number(x||0):0),0)}
 function exam(){
+ const test=shelf.get(s.test?.id);
  if(!s.test)return `<div class="vcols"><section class="vbox"><span class="veye">ĐỀ LUYỆN TỰ SOẠN · 120 PHÚT</span><h2>${test.title}</h2><p>Đề mới phỏng theo cấu trúc năm 2026. Khi nộp bài, bạn sẽ tự đối chiếu từng ý trước khi xem tổng điểm.</p>
  ${tags(['Đọc hiểu một văn bản nghị luận và trả lời 5 câu (4 điểm).','Viết đoạn nghị luận xã hội khoảng 200 chữ (2 điểm).','Phân tích một bài thơ trong bài văn khoảng 600 chữ (4 điểm).'])}
  <p>Đồng hồ tiếp tục chạy nếu rời trang. Bài được lưu trên máy và chốt khi hết giờ.</p>
- ${btn('start','Bắt đầu 120 phút →','primary')}</section><aside><section class="vbox"><h3>Bài đã nộp</h3>${s.results.map((r,i)=>btn('result',new Date(r.at).toLocaleString('vi-VN')+' · '+fmt(score(r))+'/10','link',i)).join('')||'Chưa có bài thi.'}</section></aside></div>`;
+ <div class="vactions">${btn('start','Bắt đầu 120 phút →','primary')}${btn('tab','Chọn đề khác','', 'de')}</div></section><aside><section class="vbox"><h3>Bài đã nộp</h3>${s.results.map((r,i)=>btn('result',esc(shelf.get(r.id).title)+' · '+new Date(r.at).toLocaleString('vi-VN')+' · '+fmt(score(r))+'/10','link',i)).join('')||'Chưa có bài thi.'}</section></aside></div>`;
  let a=s.test.answers, q=test.items[position];
  return `<div class="vhead"><strong id="vtimer" role="timer">120:00</strong><div class="vactions">${btn('hand','Nộp bài','primary')}</div></div>
- <div class="vcols writing"><section class="vbox"><span class="veye">NGỮ LIỆU TỰ SOẠN</span><h2>${position===6?'Bên ô cửa':test.title}</h2><div class="vtext">${esc(position===6?test.poem:test.text)}</div></section>
- <section><div class="vchips">${test.items.map((it,i)=>btn('pos',(i<5?'I.'+(i+1):'II.'+(i-4))+(a[i]?.trim()?' ✓':''),i===position?'on':'',i)).join('')}</div><h3>${esc(q[0])}</h3>
+ <div class="vcols writing"><section class="vbox exam-scroll" tabindex="0" aria-label="Đọc ngữ liệu"><span class="veye">${esc(test.source)}</span><h2>${esc(test.title)}</h2>${shelf.passage(test,position)?'<div class="exam-source">Ngữ liệu kèm câu '+esc(shelf.label(test,position))+'</div><div class="vtext">'+esc(shelf.passage(test,position))+'</div>'+detail('Đọc lại văn bản chung','<div class="vtext">'+esc(test.text)+'</div>'):'<div class="vtext">'+esc(test.text)+'</div>'}</section>
+ <section><div class="vchips">${test.items.map((it,i)=>btn('pos',esc(shelf.label(test,i))+(a[i]?.trim()?' ✓':''),i===position?'on':'',i)).join('')}</div><h3 class="exam-prompt">${esc(q[0])}</h3>
  <div class="vhead"><small>${fmt(q[1])} điểm</small><small id="vcount">${count(a[position])} chữ</small></div>
  <textarea id="vexam" rows="13" aria-label="Trả lời câu hiện tại" placeholder="Viết câu trả lời…">${esc(a[position])}</textarea>
- <div class="vactions">${position?btn('pos','← Trước','',position-1):''}${position<6?btn('pos','Câu tiếp →','primary',position+1):btn('hand','Nộp bài','primary')}<small id="vsaved"></small></div>
+ <div class="vactions">${position?btn('pos','← Trước','',position-1):''}${position<test.items.length-1?btn('pos','Câu tiếp →','primary',position+1):btn('hand','Nộp bài','primary')}<small id="vsaved"></small></div>
  <div id="vconfirm" class="vbox" hidden></div></section></div>`
 }
 let viewing=0;
 function result(){
- const r=s.results[viewing];return `<div class="vhead"><h2>Tự chấm theo từng ý</h2>${btn('tab','← Phòng thi','link','test')}</div><div class="vbox"><h3 id="vtot">Đã ghi nhận ${fmt(score(r))}/10 điểm</h3><p>Đây là điểm bạn tự đánh giá theo đề luyện. Các ô chưa chọn tạm tính 0. Hãy đối chiếu cả những cách diễn đạt tương đương.</p>${btn('paper','Tải bài thi')}</div>
- ${detail('Đọc lại ngữ liệu',`<div class="vtext">${esc(test.text+'\n\n'+test.poem)}</div>`)}
- ${test.items.map(([title,pts,criteria],i)=>detail((i<5?'I.'+(i+1):'II.'+(i-4))+' · '+fmt(pts)+' điểm · '+count(r.answers[i])+' chữ',`<h3>${esc(title)}</h3><div class="vquote">${esc(r.answers[i]||'Chưa trả lời')}</div>${criteria.map(([name,max,hint],j)=>`<label class="vcriterion"><span><strong>${esc(name)}</strong><small>${esc(hint)}</small></span><select aria-label="${esc(name)}" data-point="${i*10+j}" ${r.answers[i]?.trim()?'':'disabled'}><option value="">${r.answers[i]?.trim()?'Chưa chấm':'Bỏ trống · 0'}</option>${Array.from({length:Math.round(max*4)+1},(_,k)=>`<option value="${k/4}" ${r.answers[i]?.trim()&&r.points[i*10+j]===k/4?'selected':''}>${fmt(k/4)} / ${fmt(max)}</option>`).join('')}</select></label>`).join('')}${window.VAN_EXAMPLES?.[i]?detail('Xem lời giải minh họa','<div class="vtext">'+esc(window.VAN_EXAMPLES[i])+'</div>'):''}`,i===0)).join('')}`
+ const r=s.results[viewing],test=shelf.get(r.id);return `<div class="vhead"><div><span class="veye">TỰ CHẤM THEO TỪNG Ý</span><h2>${esc(test.title)}</h2></div>${btn('tab','← Phòng thi','link','test')}</div><div class="vbox"><h3 id="vtot">Đã ghi nhận ${fmt(score(r))}/10 điểm</h3><p>Đây là điểm bạn tự đánh giá theo đề luyện. Các ô chưa chọn tạm tính 0. Hãy đối chiếu cả những cách diễn đạt tương đương.</p><div class="vactions">${btn('paper','Tải bài thi')}<a class="vb" href="${shelf.url(test,'dan')}">Xem trọn dàn ý</a><a class="vb" href="${shelf.url(test,'mau')}">Xem bài mẫu</a></div></div>
+ ${detail('Đọc lại ngữ liệu',`<div class="vtext">${esc([test.text,...new Set(test.extra||[])].filter(Boolean).join('\n\n'))}</div>`)}
+ ${test.items.map(([title,pts,criteria],i)=>detail(esc(shelf.label(test,i))+' · '+fmt(pts)+' điểm · '+count(r.answers[i])+' chữ',`<h3 class="exam-prompt">${esc(title)}</h3><div class="vquote">${esc(r.answers[i]||'Chưa trả lời')}</div>${criteria.map(([name,max,hint],j)=>`<label class="vcriterion"><span><strong>${esc(name)}</strong><small>${esc(hint)}</small></span><select aria-label="${esc(name)}" data-point="${i*10+j}" ${r.answers[i]?.trim()?'':'disabled'}><option value="">${r.answers[i]?.trim()?'Chưa chấm':'Bỏ trống · 0'}</option>${Array.from({length:Math.round(max*4)+1},(_,k)=>`<option value="${k/4}" ${r.answers[i]?.trim()&&r.points[i*10+j]===k/4?'selected':''}>${fmt(k/4)} / ${fmt(max)}</option>`).join('')}</select></label>`).join('')}${detail('Xem dàn ý',shelf.outline(test,i))}${detail('Xem lời giải minh họa','<div class="vtext">'+esc(test.samples[i])+'</div>')}`,i===0)).join('')}`
 }
 function submit(){
- if(!s.test)return;clearInterval(timer);s.results.unshift({at:Date.now(),answers:s.test.answers,points:[]});s.test=null;save();viewing=0;tab='result';render(true)
+ if(!s.test)return;clearInterval(timer);s.results.unshift({id:s.test.id||"sach",at:Date.now(),answers:s.test.answers,points:[]});s.test=null;save();viewing=0;tab='result';render(true)
 }
 function render(up=false){
  if(!host)return;clearInterval(timer);
  if(s.test&&Date.now()>=s.test.end){submit();return}
  host.classList.add('van');
- host.innerHTML=(tab==='hoc'?hero():'')+nav()+'<p id="v-alert" role="status" hidden></p>'+({hoc:list,mine,words,key,test:exam,result,compose}[tab]||list)();
+ host.innerHTML=(tab==='hoc'?hero():'')+nav()+'<p id="v-alert" role="status" hidden></p>'+({hoc:list,de:()=>shelf.view(shelfPage,s),mine,words,key,test:exam,result,compose}[tab]||list)();
  if(tab==='test'&&s.test){tick();timer=setInterval(tick,500)}
  const active=host.querySelector('.vnav .on');if(active){const bar=active.parentElement;bar.scrollLeft=Math.max(0,active.getBoundingClientRect().left-bar.getBoundingClientRect().left-(bar.clientWidth-active.offsetWidth)/2)}
  if(up)window.scrollTo(0,0)
@@ -169,7 +171,7 @@ function render(up=false){
 function download(body,name){
  const url=URL.createObjectURL(new Blob(['\uFEFF',body],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=name+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)
 }
-function asPaper(r){return test.items.map((q,i)=>q[0]+'\n\n'+(r.answers[i]||'—')).join('\n\n')+'\n\nĐiểm tự chấm: '+fmt(score(r))+'/10'}
+function asPaper(r){const test=shelf.get(r.id);return test.title+'\n\n'+test.items.map((q,i)=>q[0]+'\n\n'+(r.answers[i]||'—')).join('\n\n')+'\n\nĐiểm tự chấm: '+fmt(score(r))+'/10'}
 function click(e){
  const node=e.target.closest('button[data-v]'); if(!node)return;
  const {v,which:id}=node.dataset;
@@ -194,9 +196,21 @@ function click(e){
   w.done=now;w.next=w.stage===4?null:now+[1,3,7,14][w.stage]*day;
   if(!save())return;render();report(w.next?'Đã lưu. Ôn lại vào '+new Date(w.next).toLocaleDateString('vi-VN')+'.':'Bạn đã hoàn tất bốn mốc ôn.');return
  }
- if(v==='start'&&!s.test){s.test={end:Date.now()+120*60000,answers:Array(7).fill(''),position:0};position=0;save()}
+ if(v==='psfilter'){shelf.change(id,host,s);return}
+ if(v==='psprint'){shelf.print(shelfPage);return}
+ if(v==='psstart'||v==='start'){
+  if(!s.test){
+   const p=shelf.get(v==='start'?'sach':id);
+   if(!shelf.full(p))return;
+   if(v==='psstart'&&!confirm('Bắt đầu làm đề “'+p.title+'” trong '+(p.minutes||120)+' phút? Đồng hồ tiếp tục chạy khi bạn rời trang.'))return;
+   s.test={id:p.id,end:Date.now()+(p.minutes||120)*60000,answers:Array(p.items.length).fill(''),position:0};position=0;
+   if(!save()){s.test=null;return}
+  }
+  if(v==='psstart'&&openPage&&openPage('test'))return;
+  tab='test'
+ }
  if(v==='pos'&&s.test){position=+id;s.test.position=position;save()}
- if(v==='hand'&&s.test){let b=host.querySelector('#vconfirm');b.hidden=false;b.innerHTML=`<p>Bạn đã trả lời ${s.test.answers.filter(a=>a.trim()).length}/7 câu. Sau khi nộp, bạn không thể sửa câu trả lời.</p><div class="vactions">${btn('submit','Xác nhận nộp','primary') }${btn('pos','Viết tiếp','',position)}</div>`;b.scrollIntoView({block:'nearest'});return}
+ if(v==='hand'&&s.test){let b=host.querySelector('#vconfirm');b.hidden=false;b.innerHTML=`<p>Bạn đã trả lời ${s.test.answers.filter(a=>a.trim()).length}/${s.test.answers.length} câu. Sau khi nộp, bạn không thể sửa câu trả lời.</p><div class="vactions">${btn('submit','Xác nhận nộp','primary') }${btn('pos','Viết tiếp','',position)}</div>`;b.scrollIntoView({block:'nearest'});return}
  if(v==='submit'){submit();return}
  if(v==='result'){viewing=+id;tab='result'}
  if(v==='paper'){download(asPaper(s.results[viewing]),'Bai-thi-Ngu-van');return}
@@ -204,6 +218,7 @@ function click(e){
 }
 function edit(e){
  const t=e.target,d=t.dataset;
+ if(t.id==='ps-search'){shelf.search(t.value,host,s);return}
  if(t.id==='vw-search'){qry=t.value;host.querySelector('#vwords').innerHTML=wordResults();return}
  if(t.id==='vexam'&&s.test){if(s.test.end<=Date.now()){submit();return}
  s.test.answers[position]=t.value;const btn=host.querySelector('.vchips .on');btn.textContent=btn.textContent.replace(' ✓','')+(t.value.trim()?' ✓':'')}
@@ -216,5 +231,5 @@ function edit(e){
  const note=host.querySelector('#vsaved');const ok=save();if(note)note.textContent=ok?'Đã lưu trên máy':'Không lưu được'
 }
 function unmount(){if(host){host.removeEventListener('click',click);host.removeEventListener('input',edit);host=null}clearInterval(timer)}
-window.Literature={mount(el,opt={}){unmount();host=el;openPage=opt.openPage;s=read();position=s.test?.position||0;tab=opt.tab||'hoc';if(by(opt.id)){lesson=by(opt.id);tab='compose'}host.addEventListener('click',click);host.addEventListener('input',edit);render()},unmount,stats(){s=read();return {total:data.length,done:done().length,due:due().length,writes:done().map(l=>s.work[l.id].done),tests:s.results.length,rec:suggest()?.id}}};
+window.Literature={mount(el,opt={}){unmount();host=el;openPage=opt.openPage;s=read();position=s.test?.position||0;tab=opt.tab||'hoc';if(/^de(-|$)/.test(opt.id||'')){tab='de';shelfPage=opt.id}if(by(opt.id)){lesson=by(opt.id);tab='compose'}host.addEventListener('click',click);host.addEventListener('input',edit);render()},unmount,stats(){s=read();return {total:data.length,done:done().length,due:due().length,writes:done().map(l=>s.work[l.id].done),tests:s.results.length,rec:suggest()?.id}}};
 })();
