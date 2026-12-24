@@ -61,7 +61,7 @@ function mine(){
 }
 function scan(){return ""}
 function phrase(p,l){
- const id=l.id+'-'+l.phrases.indexOf(p);return `<article class="vphrase"><span class="veye">${esc(l.skill)}</span><p class="weak">${esc(p.weak)}</p><p class="better">${esc(p.better)}</p><small>${esc(p.why)}</small><div class="vactions">${btn('star',s.saved.includes(id)?'★ Đã lưu':'☆ Lưu câu','link',id)}${goLesson(l.id,'Viết thử →','link')}</div></article>`
+ const id=l.id+'-'+l.phrases.indexOf(p);return `<article class="vphrase"><span class="veye">${esc(l.skill)}</span><p class="weak"><strong>Còn chung</strong>${esc(p.weak)}</p><p class="better"><strong>Viết cụ thể hơn</strong>${esc(p.better)}</p><small>${esc(p.why)}</small><div class="vactions">${btn('star',s.saved.includes(id)?'★ Đã lưu':'☆ Lưu câu','link',id)}${goLesson(l.id,'Viết thử →','link')}</div></article>`
 }
 function words(){
  return `<h2>Sổ diễn đạt</h2><p>Thay lời khen chung bằng một nhận xét có căn cứ. Mỗi cặp câu là một ví dụ, không phải cụm từ bắt buộc của Bộ.</p>
@@ -111,7 +111,7 @@ function compose(){
  const n=notes.find(a=>a.lesson===l.id);
  return `<div class="vhead">${btn('tab','← Chuyên đề','link','hoc')}${scan(l.pages)}</div><div class="vcols writing">
  <section><span class="veye">${sections[l.kind]} · ${esc(l.skill)}</span><h2>${esc(l.title)}</h2>
- <div class="vquote">${esc(l.context)}</div><h3>${esc(l.prompt)}</h3>
+ <div class="vquote">${esc(l.context)}</div><h3 class="vs-prompt">${VanStudy.cueWords(l.prompt)}</h3>
  ${detail('1. Tìm ý từ đề',`<div class="vsteps">${prompts.map((t,i)=>`<label>${t}<textarea rows="2" data-plan="${i}" placeholder="Ghi một ý ngắn…">${esc(w.plan[i])}</textarea></label>`).join('')}</div>`,!ready)}
  <div class="vhead"><h3>2. Bài viết của bạn</h3><small id="vcount">${count(w.draft)} chữ</small></div>
  <textarea id="vdraft" aria-label="Bài viết của bạn" placeholder="Viết thử trước khi đối chiếu…" rows="${l.kind==='doc'?7:12}">${esc(w.draft)}</textarea>
@@ -120,11 +120,11 @@ function compose(){
  ${l.checks.map((c,i)=>`<label class="vcheck"><input type="checkbox" data-check="${i}" ${w.checked.includes(i)?'checked':''}>${esc(c)}</label>`).join('')}
  <div class="vhead"><small id="vscore">${mark}/${l.checks.length} tiêu chí</small>${btn('finish',updated?'Đã lưu lần viết này':'Lưu lần viết và hẹn ôn','primary')}</div>
  <div id="vnext" class="vquote" aria-live="polite">${revision(l,w)}</div>
- ${detail('Đọc bản viết tham khảo','<div class="vtext">'+esc(l.sample)+'</div>') }
+ ${detail('Đọc bản viết tham khảo',VanStudy.model(l))}
  ${w.edits.length?detail('Các lần viết trước ('+w.edits.length+')',w.edits.slice().reverse().map(r=>`<h4>${new Date(r.at).toLocaleString('vi-VN')} · ${r.n}/${l.checks.length} tiêu chí</h4><div class="vtext">${esc(r.body)}</div>${r.missing?.length?'<strong>Cần luyện thêm</strong>'+tags(r.missing,'ul'):''}`).join('')):''}</div></section>
- <aside><section class="vbox"><span class="veye">GỢI Ý SUY LUẬN</span>${tags(l.steps)}<div class="vcaution">${esc(l.trap)}</div></section>
+ <aside class="vs-side"><section class="vbox"><div class="vs-side-picture">${VanScene(LESSON_MAPS[l.id].scene)}</div><span class="veye">GỢI Ý SUY LUẬN</span>${tags(l.steps)}<div class="vcaution">${esc(l.trap)}</div></section>
  ${n?detail('Từ vở của bạn · tr. '+esc(n.pages),'<p>'+esc(n.evidence)+'</p><strong>'+esc(n.exercise)+'</strong>',true):''}
- ${detail('Dàn ý gợi mở',tags(l.outline))}${detail('Cách diễn đạt',l.phrases.map(p=>phrase(p,l)).join(''))}
+ ${detail('Dàn ý gợi mở',VanStudy.lesson(l),true)}${detail('Cách diễn đạt',l.phrases.map(p=>phrase(p,l)).join(''))}<a class="vlink" href="${shelf.url(shelf.get(LESSON_MAPS[l.id].scene))}">Đọc trọn đề liên quan →</a>
  <small>Bài luyện và cách viết tham khảo do hệ thống biên soạn.</small></aside></div>`
 }
 function report(msg){let box=host.querySelector('#v-alert');box.hidden=false;box.textContent=msg;box.scrollIntoView({block:'nearest'})}
@@ -154,7 +154,7 @@ let viewing=0;
 function result(){
  const r=s.results[viewing],test=shelf.get(r.id);return `<div class="vhead"><div><span class="veye">TỰ CHẤM THEO TỪNG Ý</span><h2>${esc(test.title)}</h2></div>${btn('tab','← Phòng thi','link','test')}</div><div class="vbox"><h3 id="vtot">Đã ghi nhận ${fmt(score(r))}/10 điểm</h3><p>Đây là điểm bạn tự đánh giá theo đề luyện. Các ô chưa chọn tạm tính 0. Hãy đối chiếu cả những cách diễn đạt tương đương.</p><div class="vactions">${btn('paper','Tải bài thi')}<a class="vb" href="${shelf.url(test,'dan')}">Xem trọn dàn ý</a><a class="vb" href="${shelf.url(test,'mau')}">Xem bài mẫu</a></div></div>
  ${detail('Đọc lại ngữ liệu',`<div class="vtext">${esc([test.text,...new Set(test.extra||[])].filter(Boolean).join('\n\n'))}</div>`)}
- ${test.items.map(([title,pts,criteria],i)=>detail(esc(shelf.label(test,i))+' · '+fmt(pts)+' điểm · '+count(r.answers[i])+' chữ',`<h3 class="exam-prompt">${esc(title)}</h3><div class="vquote">${esc(r.answers[i]||'Chưa trả lời')}</div>${criteria.map(([name,max,hint],j)=>`<label class="vcriterion"><span><strong>${esc(name)}</strong><small>${esc(hint)}</small></span><select aria-label="${esc(name)}" data-point="${i*10+j}" ${r.answers[i]?.trim()?'':'disabled'}><option value="">${r.answers[i]?.trim()?'Chưa chấm':'Bỏ trống · 0'}</option>${Array.from({length:Math.round(max*4)+1},(_,k)=>`<option value="${k/4}" ${r.answers[i]?.trim()&&r.points[i*10+j]===k/4?'selected':''}>${fmt(k/4)} / ${fmt(max)}</option>`).join('')}</select></label>`).join('')}${detail('Xem dàn ý',shelf.outline(test,i))}${detail('Xem lời giải minh họa','<div class="vtext">'+esc(test.samples[i])+'</div>')}`,i===0)).join('')}`
+ ${test.items.map(([title,pts,criteria],i)=>detail(esc(shelf.label(test,i))+' · '+fmt(pts)+' điểm · '+count(r.answers[i])+' chữ',`<h3 class="exam-prompt">${esc(title)}</h3><div class="vquote">${esc(r.answers[i]||'Chưa trả lời')}</div>${criteria.map(([name,max,hint],j)=>`<label class="vcriterion"><span><strong>${esc(name)}</strong><small>${esc(hint)}</small></span><select aria-label="${esc(name)}" data-point="${i*10+j}" ${r.answers[i]?.trim()?'':'disabled'}><option value="">${r.answers[i]?.trim()?'Chưa chấm':'Bỏ trống · 0'}</option>${Array.from({length:Math.round(max*4)+1},(_,k)=>`<option value="${k/4}" ${r.answers[i]?.trim()&&r.points[i*10+j]===k/4?'selected':''}>${fmt(k/4)} / ${fmt(max)}</option>`).join('')}</select></label>`).join('')}${detail('Xem dàn ý',shelf.outline(test,i))}${detail('Xem lời giải minh họa',VanStudy.resultText(test,i))}`,i===0)).join('')}`
 }
 function submit(){
  if(!s.test)return;clearInterval(timer);s.results.unshift({id:s.test.id||"sach",at:Date.now(),answers:s.test.answers,points:[]});s.test=null;save();viewing=0;tab='result';render(true)
@@ -175,6 +175,7 @@ function asPaper(r){const test=shelf.get(r.id);return test.title+'\n\n'+test.ite
 function click(e){
  const node=e.target.closest('button[data-v]'); if(!node)return;
  const {v,which:id}=node.dataset;
+ if(v==='study'){VanStudy.action(node,s,save);return}
  if(v==='filter'){filter=id;render();return}
  if(v==='star'){let i=s.saved.indexOf(id);if(i<0)s.saved.push(id);else s.saved.splice(i,1);save();if(tab==='words'){const y=scrollY;render();scrollTo(0,y)}else node.textContent=i<0?'★ Đã lưu':'☆ Lưu câu';return}
  if(v==='favs'){limit=limit===-1?12:-1;render();return}
@@ -218,6 +219,7 @@ function click(e){
 }
 function edit(e){
  const t=e.target,d=t.dataset;
+ if(t.matches('[data-vscore]')){VanStudy.score(t);return}
  if(t.id==='ps-search'){shelf.search(t.value,host,s);return}
  if(t.id==='vw-search'){qry=t.value;host.querySelector('#vwords').innerHTML=wordResults();return}
  if(t.id==='vexam'&&s.test){if(s.test.end<=Date.now()){submit();return}

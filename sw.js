@@ -1,5 +1,5 @@
 /* Service Worker — Hỗ trợ chạy 100% ngoại tuyến & tự cập nhật khi có mạng */
-var CACHE_NAME = 'vatli12-gdpt2018-v14';
+var CACHE_NAME = 'vatli12-gdpt2018-v15';
 
 var PRECACHE_URLS = [
   './',
@@ -11,6 +11,13 @@ var PRECACHE_URLS = [
   './assets/papers-b.js',
   './assets/papers-c.js',
   './assets/papers-d.js',
+  './assets/maps-a.js',
+  './assets/maps-b.js',
+  './assets/maps-c.js',
+  './assets/maps-lessons.js',
+  './assets/van-scenes.js',
+  './assets/van-study.js',
+  './assets/van-study.css',
   './assets/van-shelf.js',
   './assets/van-shelf.css',
   './assets/van.js',
