@@ -1,0 +1,33 @@
+.van .vd-drill{margin:16px 0 22px;padding:18px 22px;background:var(--card);border:1px solid var(--line);border-radius:18px;line-height:1.55;scroll-margin-top:86px}
+.vd-drill .vd-intro,.vd-drill .vd-flex,.vd-drill .vd-ops{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.vd-drill .vd-intro h3{font:650 19px/1.5 Literata,Georgia,serif;margin:0 0 3px}
+.vd-drill .vd-flex .veye{margin:0}
+.vd-drill .vd-strip{display:flex;gap:5px;margin:3px 0 15px}
+.vd-strip i{flex:1;height:5px;background:var(--line);border-radius:9px}
+.vd-strip .vd-now{background:var(--forest);opacity:.45}
+.vd-strip .vd-good{background:var(--forest)}
+.vd-strip .vd-miss{background:var(--rust)}
+.vd-drill #vd-current{font:600 18px/1.65 Literata,Georgia,serif;margin:12px 0 17px;max-width:77ch}
+.vd-drill .vd-options{display:grid;gap:10px}
+.vd-drill .vd-opt{display:flex;text-align:left;align-items:flex-start;gap:12px;width:100%;padding:13px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:16px;line-height:1.65}
+.vd-drill .vd-opt b{border-radius:9px;background:var(--tint);color:var(--forest);min-width:29px;line-height:29px;text-align:center;font-size:14px}
+.vd-drill .vd-opt strong{display:block;font-size:14px;margin-top:4px;color:var(--forest)}
+.vd-drill .vd-opt:disabled{opacity:1;cursor:default}
+.vd-drill .vd-opt:enabled:hover,.vd-drill .vd-right{border-color:var(--forest);background:var(--tint)}
+.vd-drill .vd-right b{color:var(--card);background:var(--forest)}
+.vd-drill .vd-wrong{border-color:var(--rust);background:var(--warm)}
+.vd-drill .vd-wrong b{background:var(--rust);color:var(--card)}
+.vd-drill .vd-wrong strong{color:var(--rust)}
+.vd-drill .vd-note{padding-top:17px;scroll-margin-top:85px}
+.vd-drill h4{margin:0 0 6px;color:var(--forest)}
+.vd-drill .vd-note p{margin:0 0 7px;max-width:85ch}
+.vd-drill .vd-note details{margin:11px 0 14px;border-radius:13px}
+.vd-drill .vd-note summary{font-size:15px;padding:11px 14px}
+.vd-drill .vd-note .vbody{padding:0 14px 10px}
+@media(max-width:600px){
+.van .vd-drill{padding:12px 13px 16px}
+.vd-drill #vd-current{font-size:16px}
+.vd-drill .vd-opt{gap:9px;padding:12px 10px;font-size:15px}
+.vd-drill .vd-opt b{min-width:24px;line-height:25px}
+.vd-drill .vd-ops .vb,.vd-drill .vd-note .primary{padding:9px 12px}
+}

@@ -38,7 +38,7 @@ Object.assign(window.VAN_MAPS ||= {},{
     },
     {
       "steps": [
-        "Đường vươn xa",
+        "Đường vươn lên",
         "Dấu tạc sâu vào đất",
         "Tuổi trẻ để lại gì?"
       ],
@@ -120,10 +120,10 @@ Object.assign(window.VAN_MAPS ||= {},{
       "steps": [
         "Trước lúc chia tay",
         "Li hôn, mua nhà",
-        "Khi ốm vẫn lo cho chồng"
+        "Ốm cũng không dám nhắn chồng"
       ],
       "cue": "Chi tiết nào cho thấy Hạnh còn hi sinh cả sau khi Phương đã đi?",
-      "answer": "Khi ốm, cô không dám nhắn chồng nhưng vẫn dặn Thắm cách chăm sóc ông.",
+      "answer": "Lúc ốm, Hạnh không dám nhắn chồng. Sau đại hội chi bộ, cô còn dặn Thắm từng việc chăm sóc Phương.",
       "heads": [
         "Những gì Hạnh nhường đi",
         "Nỗi lo khi sống một mình"
@@ -501,14 +501,14 @@ Object.assign(window.VAN_MAPS ||= {},{
     },
     {
       "steps": [
-        "Lời hứa chưa đủ",
+        "Lời nói chưa đủ",
         "Sản phẩm cho thấy năng lực",
         "Đối chiếu với tiềm năng"
       ],
       "cue": "Muốn biết mình tiến bộ đến đâu, cần so thành quả hiện tại với điều gì?",
       "answer": "So với kết quả trước đây để thấy mức thay đổi, rồi đối chiếu với khả năng của mình để biết cần cố gắng thêm ở đâu.",
       "heads": [
-        "Giới hạn của lời hứa",
+        "Giới hạn của lời nói",
         "Giá trị cụ thể",
         "Hai mốc để đối chiếu"
       ],

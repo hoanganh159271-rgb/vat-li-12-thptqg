@@ -27,7 +27,7 @@ function marked(txt,marks=[]){
  return html+e(txt.slice(pos))
 }
 function cueWords(t){
- const m=t.match(/\b(?:[Vv]iết (?:một )?(?:đoạn|bài) văn|[Pp]hân tích|[Gg]iải thích|[Nn]hận xét|[Cc]hỉ ra|[Tt]rình bày|[Nn]êu|[Ss]o sánh|[Ll]í giải|[Vv]ì sao|[Ll]àm rõ|[Kk]hoảng \d+ (?:chữ|dòng))|[Đđ]ánh giá|[Đđ]ồng tình|[Xx]ác định/g)||[];
+ const m=t.match(/(?<![\p{L}\p{N}])(?:[Vv]iết (?:một )?(?:đoạn|bài) văn|[Pp]hân tích|[Gg]iải thích|[Nn]hận xét|[Cc]hỉ ra|[Tt]rình bày|[Nn]êu|[Ss]o sánh|[Ll]í giải|[Vv]ì sao|[Ll]àm rõ|[Kk]hoảng \d+ (?:chữ|dòng))|[Đđ]ánh giá|[Đđ]ồng tình|[Xx]ác định/gu)||[];
  return marked(t,[...new Set(m)].slice(0,3))
 }
 function flow(m){
@@ -38,7 +38,7 @@ function structure(m,items,mode=''){
  const body=items.map((t,j)=>{
  const phase=m?.phases?.[j],title=m?.heads?.[j];
  const label=phase&&phase!==m.phases[j-1]?`<h4 class="vs-phase"> ${e(phase)} ${mode==='doan'?'đoạn':'bài'}</h4>`:'';
- return label+`<div class="vs-point"><span class="vs-no">${j+1}</span><div>${title?`<strong>${e(title)}</strong>`:''}<p class="vs-explain">${e(t)}</p></div></div>`
+ return label+`<div class="vs-point"><span class="vs-no">${j+1}</span><div>${title?`<strong>${e(title)}</strong>`:''}<p class="vs-explain">${e(label?t.replace(/^(?:Mở|Thân|Kết) (?:đoạn|bài)\.\s+/i,''):t)}</p></div></div>`
  }).join('');
  return `<section class="vs-branch"><div class="vs-bar"><b>${icon('dan')} Dàn ý chi tiết</b>${button('fold','Thu gọn','aria-expanded="true"')}</div><div class="ps-plan">${body}</div></section>`
 }
@@ -56,7 +56,7 @@ function resultText(p,i){
 }
 const criteria=(p,i)=>{
  const [,pts,list]=p.items[i];
- return `<div class="vs-rubric"><div class="vs-bar"><b>${icon('cham')} Đối chiếu từng ý</b><output aria-live="polite">0 / ${fmt(pts)} điểm</output></div>
+ return `<div class="vs-rubric" data-qid="${key(p,i)}"><div class="vs-bar"><b>${icon('cham')} Đối chiếu từng ý</b><output aria-live="polite">0 / ${fmt(pts)} điểm</output></div>
  <div class="vs-meter">${list.map(([,v])=>`<i style="flex:${v}"></i>`).join('')}</div>
  <small class="vs-screen">Đánh dấu ý đã viết đủ. Tổng này giúp bạn tự rà bài.</small>
  ${list.map(([title,v,why],j)=>`<div class="ps-criterion"><label><input type="checkbox" data-vscore="${v}"><strong>${e(title)}</strong><b>${fmt(v)} đ</b></label><p>${e(why)}</p></div>`).join('')}</div>`
@@ -143,7 +143,7 @@ function score(t){
  box.querySelectorAll('.vs-meter i').forEach((x,i)=>x.classList.toggle('checked',inputs[i].checked));
  box.querySelector('output').textContent=fmt(pts.reduce((n,x,i)=>n+(inputs[i].checked?x:0),0))+' / '+fmt(pts.reduce((a,b)=>a+b,0))+' điểm'
 }
-window.VanStudy={icon,outline,criteria,resultText,cueWords,deck,memoryBanner,action,score,quiz:(p,i,s)=>question(key(p,i),lookup(p,i),s),
+window.VanStudy={flow,icon,outline,criteria,resultText,cueWords,deck,memoryBanner,action,score,quiz:(p,i,s)=>question(key(p,i),lookup(p,i),s),
  lesson(l){const m=LESSON_MAPS[l.id];return flow(m)+structure(m,l.outline)+`<details class="vs-practice"><summary>${e(m.cue)}</summary><div class="vbody">${e(m.answer)}</div></details>`},
  model(l){return visualSample(l.sample,LESSON_MAPS[l.id])}};
 })();

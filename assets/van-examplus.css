@@ -1,0 +1,65 @@
+/* Làm bài */
+.van .ve-clock{position:sticky;top:0;z-index:5;background:var(--bg);padding-block:6px;margin:0 0 8px;gap:12px}
+.ve-clock .vactions{margin:0 0 0 auto}
+.ve-clock .ve-alert,.ve-clock.ve-urgent #vtimer{color:var(--rust)}
+.ve-clock .ve-alert{font-size:14px;font-weight:650}
+.ve-clock.ve-urgent{background:var(--warm);padding-inline:12px;border-radius:12px}
+.ve-during{border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin:0 0 20px;background:var(--card)}
+.ve-status,.ve-scorehead,.ve-actions,.ve-jumps,.ve-meter{display:flex;gap:10px;align-items:center}
+.ve-status,.ve-scorehead{justify-content:space-between;flex-wrap:wrap}
+.ve-actions,.ve-jumps{flex-wrap:wrap}
+.ve-jumps:not(:empty){margin-top:12px;color:var(--rust);font-size:14px;font-weight:600}
+.van .ve-during button{border:1px solid var(--line);border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 13px;min-height:42px;line-height:1.4;background:var(--card);font-size:14px;font-weight:600;color:var(--forest)}
+.van .ve-during button:hover,.van .ve-during button[aria-expanded=true]{background:var(--tint);border-color:var(--forest)}
+.van .ve-during button[aria-pressed=true],.van .ve-jumps button{background:var(--warm);color:var(--rust)}
+.van .ve-jumps button[aria-current=true],.van .ve-jumps button:hover{border-color:var(--rust)}
+.van .ve-meter{gap:5px;margin-top:12px}
+.ve-meter i,.ve-track{display:block;background:var(--line);height:7px;border-radius:10px;overflow:hidden}
+.ve-meter i{flex:1}
+.ve-meter .ve-filled,.ve-track i{background:var(--forest)}
+.van .ve-during [data-examplus=source]{display:none}
+.ve-during + .writing .exam-scroll{position:sticky;top:72px;max-height:calc(100dvh - 104px);scrollbar-width:thin}
+.ve-during + .writing textarea,.ve-during + .writing button{scroll-margin-top:78px}
+/* Tự chấm */
+.van .ve-scorehead h3{margin:0}
+.van .ve-advice{background:var(--tint);padding:10px 15px;border-radius:11px;color:var(--forest);margin:14px 0 8px;font-size:15px}
+.ve-row{display:grid;grid-template-columns:86px minmax(80px,1fr) 100px 120px 90px;gap:16px;align-items:center;font-size:15px}
+.ve-row+.ve-row{border-top:1px solid var(--line)}
+.ve-track i{height:100%;display:block}
+.ve-points{font-weight:600;font-variant-numeric:tabular-nums}
+.van .ve-needed{color:var(--rust)}
+.van .ve-report button,.van .ve-report a{font-weight:600;color:var(--forest);background:transparent;border:none;text-decoration:none;display:inline-flex;align-items:center;padding:0;min-height:44px}
+.van .ve-report a{justify-content:flex-end;font-size:14px}
+.van .ve-report button:hover,.van .ve-report a:hover{text-decoration:underline}
+@media(max-width:830px){
+ .van .ve-during{padding:13px 15px;margin-bottom:14px}
+ .van .ve-during [data-examplus=source]{display:inline-flex}
+ .van .ve-during:not(.ve-reading)+.writing .exam-scroll{display:none}
+ .van .ve-during+.writing .exam-scroll{position:static;max-height:44dvh;overflow:auto;margin-bottom:0;overscroll-behavior:auto}
+ .van .ve-during+.writing{grid-template-columns:minmax(0,1fr)}
+ .ve-actions{gap:6px}
+ .van .ve-during button{padding:8px 10px}
+ .ve-row{grid-template-columns:78px 1fr 85px 104px 86px;gap:10px}
+}
+@media(max-width:620px){
+ .van .ve-clock{gap:6px}
+ .van .ve-clock #vtimer{font-size:22px}
+ .ve-clock .ve-alert{font-size:12px}
+ .van .ve-clock button{padding-inline:12px}
+ .ve-row{grid-template-columns:1fr auto auto;grid-template-areas:"title points retry" "bar bar info";gap:0 10px;padding-bottom:8px}
+ .ve-row>button{grid-area:title}
+ .ve-row>.ve-track{grid-area:bar}
+ .ve-row>.ve-points{grid-area:points}
+ .ve-row>small{grid-area:info;justify-self:end;font-size:13px}
+ .ve-row>a{grid-area:retry}
+ .van .ve-report{padding-inline:14px}
+ .ve-during+.writing .vchips{gap:6px}
+ .ve-during+.writing .vchips .vb{padding:7px 10px}
+}
+@media(max-width:410px){
+ .ve-actions{width:100%}
+ .van .ve-actions button{flex:auto;font-size:13px;padding:7px}
+ .ve-actions svg{display:none}
+ .ve-row{font-size:14px}
+ .van .ve-clock.ve-urgent{padding-inline:4px}
+}

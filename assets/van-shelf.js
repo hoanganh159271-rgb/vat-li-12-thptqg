@@ -15,30 +15,32 @@ const pages={doc:'Đề bài',cham:'Hướng dẫn chấm',dan:'Dàn ý',mau:'B�
 const nfo=p=>p.items.length+' câu · '+fmt(sum(p))+' điểm'+(full(p)?' · '+(p.minutes||120)+' phút':'');
 const text=t=>`<div class="vtext">${e(t)}</div>`;
 const passage=(p,i)=>p.extra?.[i]?.trim()||'';
-const head=(p,i)=>`<div class="ps-label"><b>${e(label(p,i))}</b><small>${fmt(p.items[i][1])} điểm</small></div>`;
+const head=(p,i,s,printing)=>`<div class="ps-label"><b>${e(label(p,i))}</b><small>${fmt(p.items[i][1])} điểm</small>${printing||s?.test&&(s.test.id||'sach')===p.id?'':VanLab.star(p.id+'.'+i,s?.lab?.[p.id+'.'+i]?.pin)}</div>`;
 const prompt=(p,i)=>`<p class="ps-prompt vs-prompt">${VanStudy.cueWords(p.items[i][0])}</p>`;
 const outline=VanStudy.outline;
 const focused=(p,k,i)=>url(p,k)+(k&&k!=='doc'&&i!=null&&p.items.length>1?'-'+(i+1):'');
 function crossLinks(p,k,i){
- return `<div class="vs-cross">${Object.entries(pages).filter(([t])=>t!=='doc'&&t!==k).map(([t,n])=>`<a href="${focused(p,t,i)}">${VanStudy.icon(t,16)} ${n}</a>`).join('')}</div>`
+ return `<div class="vs-cross"><a href="${VanLab.path(p,i)}">${VanStudy.icon("write",16)} Viết thử</a>${Object.entries(pages).filter(([t])=>t!=='doc'&&t!==k).map(([t,n])=>`<a href="${focused(p,t,i)}">${VanStudy.icon(t,16)} ${n}</a>`).join('')}</div>`
 }
 function block(p,k,i,printing,s){
  if(k==='doc')return (passage(p,i)?text(passage(p,i)):'')+prompt(p,i);
  const data=k==='dan'?outline(p,i):k==='mau'?VanStudy.resultText(p,i):VanStudy.criteria(p,i);
  const original=!printing?`<details class="vs-origin"><summary>Đọc lại ngữ liệu</summary><div class="vbody">${passage(p,i)?text(passage(p,i)):''}${text(p.text)}</div></details>`:'';
- return prompt(p,i)+original+data+(k==='dan'&&!printing?VanStudy.quiz(p,i,s):'')
+ return prompt(p,i)+original+data+(k==='dan'&&!printing?VanLab.warning(p,i):'')+(k==='dan'&&!printing?VanStudy.quiz(p,i,s):'')
 }
 function contents(p,k,focus=null,s=null,printing=false){
  return (k==='doc'&&p.text?.trim()?`<section class="ps-source"><h3>Ngữ liệu</h3>${text(p.text)}</section>`:'')+p.items.map((q,i)=>{
  if(focus!==null&&focus!==i)return '';
  const intro=full(p)&&[0,5].includes(i)?`<h3 class="ps-sec">${i===0?'I. Đọc hiểu':'II. Viết'} · ${fmt(p.items.slice(i,i?undefined:5).reduce((t,x)=>t+x[1],0))} điểm</h3>`:'';
- return intro+`<section class="ps-q">${head(p,i)}${block(p,k,i,printing,s)}${printing||(s?.test&&(s.test.id||'sach')===p.id)?'':crossLinks(p,k,i)}</section>`
+ return intro+`<section class="ps-q">${head(p,i,s,printing)}${block(p,k,i,printing,s)}${printing||(s?.test&&(s.test.id||'sach')===p.id)?'':crossLinks(p,k,i)}</section>`
  }).join('')
 }
 let filter='all',query='';
+const index=new Map();
+function indexed(p){if(!index.has(p.id))index.set(p.id,fold([p.title,p.source,p.text,...(p.extra||[]),...p.items.map(i=>i[0])].join(' ')));return index.get(p.id)}
 function tiles(s){
  const q=fold(query.trim());
- const list=[...papers].sort((a,b)=>Number(full(b))-Number(full(a))).filter(p=>(filter==='all'||kind(p)===filter)&&(!q||fold([p.title,p.source,p.text,...(p.extra||[]),...p.items.map(i=>i[0])].join(' ')).includes(q)));
+ const list=[...papers].sort((a,b)=>Number(full(b))-Number(full(a))).filter(p=>(filter==='all'||kind(p)===filter)&&(!q||indexed(p).includes(q)));
  return list.map(p=>{
  const count=s.results.filter(r=>get(r.id)?.id===p.id).length;
  const busy=s.test&&get(s.test.id)?.id===p.id;
@@ -49,12 +51,14 @@ function tiles(s){
  }).join('')||'<p>Chưa tìm thấy đề phù hợp. Thử tên tác phẩm hoặc tên tỉnh.</p>'
 }
 function catalog(s){
- return `<div class="ps"><div class="ps-banner"><div><span class="veye">ĐỀ THI VÀ BÀI LUYỆN</span><h2>Kho đề Ngữ văn</h2><p>${papers.filter(full).length} đề 10 điểm và ${papers.filter(p=>!full(p)).length} bài luyện từng phần. Mở từng đề để xem hướng dẫn chấm, dàn ý và bài mẫu.</p>${VanStudy.memoryBanner(s)}</div></div>
+ return `<div class="ps"><div class="ps-banner"><div><span class="veye">ĐỀ THI VÀ BÀI LUYỆN</span><h2>Kho đề Ngữ văn</h2><p>${papers.filter(full).length} đề 10 điểm và ${papers.filter(p=>!full(p)).length} bài luyện từng phần. Mở từng đề để xem hướng dẫn chấm, dàn ý và bài mẫu.</p><div class="vl-banner-actions"><a class="vb primary" href="${url()}-luyen">${VanStudy.icon("write")} Luyện từng câu</a>${VanStudy.memoryBanner(s)}</div></div></div>
  <div class="ps-controls"><div class="vchips">${Object.entries(typeName).filter(([id])=>id==='all'||papers.some(p=>id===kind(p))).map(([id,name])=>`<button class="vb ${filter===id?'on':''}" data-v="psfilter" data-which="${id}" aria-pressed="${filter===id}">${name}</button>`).join('')}</div><input id="ps-search" type="search" aria-label="Tìm đề" value="${e(query)}" placeholder="Tìm tên đề, tỉnh, tác giả…"></div>
  <div class="ps-grid" id="ps-cards" aria-live="polite">${tiles(s)}</div></div>`
 }
 function view(route,s){
  if(route==='de-on')return VanStudy.deck(s);
+ if(route.split('-')[1]==='luyen')return VanLab.bank(route,s);
+ if(route.split('-')[2]==='luyen')return VanLab.practice(route,s);
  const [,id,key,number]=route.split('-');
  if(!id||!papers.some(p=>p.id===id))return catalog(s);
  const p=get(id),k=Object.hasOwn(pages,key)?key:'doc';
