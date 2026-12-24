@@ -1,0 +1,100 @@
+/* Thang điểm và gợi ý, dùng chung khi đọc, luyện và xem lại bài. */
+.van .vr-guide,.van .vr-lesson{border-color:var(--stroke);border-radius:14px;overflow:hidden}
+.van .vr-guide>summary,.van .vr-lesson>summary{background:var(--tint);padding:12px 16px}
+.vr-guide summary svg{vertical-align:-4px;margin-inline:1px}
+.vr-inner,.van .vr-lesson>.vbody{padding:14px 18px}
+.van .vr-inner p{margin:10px 0 0;line-height:1.75}
+.van .vr-inner b,.vr-lesson section>b{color:var(--forest);margin-right:5px}
+.van .vr-step{margin:10px 0 0;border:0;border-radius:0;border-top:1px dashed var(--stroke);box-shadow:none}
+.van .vr-step summary{padding:10px 0 0;min-height:40px;font-size:15px}
+.vr-lesson section+section{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.vr-lesson section p{margin:8px 0}
+.van :is(.vr-source,.vr-lesson) a{color:var(--forest);text-decoration:underline;text-underline-offset:3px}
+.van .vr-source p{margin:7px 0}
+.van .vr-key h3[id]{scroll-margin-top:16px}
+.vr-key .vr-links a{display:block;min-height:44px;padding:8px 0;line-height:1.6}
+.van .vr-key .vr-links a+a{border-top:1px solid var(--line)}
+.van .vr-key .veye{color:var(--forest)}
+.vr-rubric{container-type:inline-size;margin-bottom:14px;max-width:100%;min-width:0}
+.van .vr-rubric .vs-bar b{font-size:17px}
+.vr-rubric .vs-meter{height:6px;margin-bottom:14px}
+.vr-rubric .vs-meter i{background:linear-gradient(to right,var(--forest) var(--filled,0%),var(--line) var(--filled,0%))}
+.vr-table{border-collapse:separate;border-spacing:0;border:1px solid var(--stroke);border-radius:13px;overflow:hidden;width:100%;margin:0 0 10px;background:var(--card);color:var(--ink);line-height:1.7;font-size:16px}
+.vr-table th,.vr-table td{padding:13px 15px;text-align:left;vertical-align:top}
+.vr-table thead th{font-size:14px;font-weight:600;color:var(--forest);background:var(--tint);padding-block:10px}
+.vr-table tbody tr:not(:first-child)>*{border-top:1px solid var(--line)}
+.vr-table tr>*+*{border-left:1px solid var(--line)}
+.vr-table td strong,.vr-table th[scope=row]{display:block;font-size:15px;font-weight:600;color:var(--forest);margin-bottom:3px}
+.vr-table th[scope=row]{display:table-cell}
+.vr-table .vr-points,.vr-table .vr-input,.vr-official tr>th:first-child:not(:last-child):nth-last-child(3){text-align:center;width:1%;white-space:nowrap;font-variant-numeric:tabular-nums}
+.vr-table .vr-points{font-weight:600;color:var(--forest)}
+.vr-table .vr-input{padding:10px 12px}
+.vr-table select{max-width:132px;background:var(--card);border:1px solid var(--stroke);padding:6px 9px;min-height:44px;min-width:76px;border-radius:10px;cursor:pointer}
+.vr-table input[type=checkbox]{display:block;accent-color:var(--forest);width:23px;height:23px;margin:9px auto;cursor:pointer}
+.vr-table .vr-full .vr-input{background:var(--tint)}
+.vr-table .vr-some .vr-input{background:var(--warm)}
+.vr-table .vr-line{display:block}
+.vr-line+.vr-line{margin-top:5px}
+.vr-table .vr-level{display:block;margin-top:8px;color:var(--muted);font-size:14px;line-height:1.65}
+.vr-level b{font-weight:600;color:var(--rust);margin-right:4px}
+.van .vr-remind{margin:8px 0 12px;line-height:1.6}
+.van .vr-rubric output{font-variant-numeric:tabular-nums}
+.van.vl-big :is(.vr-table,.vr-table strong,.vr-inner p,.vr-scope){font-size:20px}
+.van.vl-big .vr-table .vr-level{font-size:17px}
+.van .vl-write,.van .vr-key>*{min-width:0}
+@container (max-width:600px){
+ .vr-rubric .vr-table,.vr-rubric .vr-table tbody{display:block}
+ .vr-rubric .vr-table thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .vr-rubric .vr-table tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch}
+ .vr-rubric .vr-table tr+tr{border-top:1px solid var(--stroke)}
+ .vr-rubric .vr-table td:first-child{grid-column:1/-1;padding:13px 14px}
+ .vr-rubric .vr-table .vr-points,.vr-rubric .vr-table .vr-input{display:flex;align-items:center;width:auto;padding:5px 12px;border:0;border-top:1px solid var(--line);background:var(--bg);white-space:normal}
+ .vr-rubric .vr-table .vr-points::after{content:" đ";margin-left:3px}
+ .vr-rubric .vr-table .vr-input::before{content:"Tự chấm";font-size:14px;margin-right:10px;color:var(--muted)}
+ .vr-rubric .vr-table .vr-full .vr-input{background:var(--tint)}
+ .vr-rubric .vr-table .vr-some .vr-input{background:var(--warm)}
+}
+@container (max-width:315px){
+ .vr-rubric .vr-table .vr-input::before{display:none}
+ .vr-rubric .vr-table .vr-input select{font-size:16px;max-width:126px}
+}
+@media(max-width:600px){
+ .vr-inner{padding:12px}
+ .van .vr-guide>summary{padding:11px 12px}
+ .vr-official tr>*{padding:10px 8px}
+ .vr-official tr>th[scope=row]{text-align:center}
+ .vr-official .vr-points{padding-inline:7px}
+ .van .vr-key .vbody{padding-inline:8px}
+ .van .vr-key details:has(.vr-table){border-inline:0}
+ .van .vr-rubric .vs-bar b{font-size:16px}
+ .vr-table td strong{font-size:16px}
+}
+@media print{
+ #ps-print .vr-rubric{container-type:normal}
+ #ps-print .vr-input,#ps-print .vr-remind,#ps-print .vr-rubric .vs-bar{display:none!important}
+ #ps-print .vr-table{border-collapse:collapse;border-radius:0;background:white;margin:6pt 0;overflow:visible}
+ #ps-print .vr-table tr{break-inside:avoid}
+ #ps-print .vr-table :is(td,th){color:#121212;background:white;font:11pt/1.45 "Times New Roman",serif;padding:5pt 7pt;border:1px solid #777}
+ #ps-print .vr-table :is(strong,b,th,.vr-points){color:#111;font-size:11pt;font-weight:700}
+ #ps-print .vr-table .vr-level{font-size:10.5pt;color:#222;margin-top:4pt}
+ #ps-print .ps-q .ps-prompt{break-after:avoid}
+ #ps-print .ps-q .ps-label{padding:0}
+ #ps-print .vr-guide{break-inside:avoid}
+}
+@media print{
+ #ps-print .vr-print{font:11pt/1.35 "Times New Roman",serif;color:#111}
+ #ps-print .vr-print :is(h1,h2){text-align:center;font:700 13pt/1.2 "Times New Roman",serif;margin:0 0 4pt}
+ #ps-print .vr-print h2{font-size:12pt}
+ #ps-print .vr-print>div{text-align:center;font-size:10.5pt}
+ #ps-print .vr-print>p{margin:6pt 0;font:inherit}
+ #ps-print .vr-print .vr-table :is(td,th){line-height:1.3;padding:4pt;overflow-wrap:anywhere;border-color:#222}
+ #ps-print .vr-print table :is(th,td):not(:nth-child(3)),#ps-print .vr-print thead th{text-align:center}
+ #ps-print .vr-print tr.vr-group>th:last-child{text-align:center}
+ #ps-print .vr-print tr.vr-group{break-after:avoid}
+ #ps-print .vr-print .vr-level{margin-top:2pt;line-height:1.3}
+ #ps-print .vr-print .vr-level b{font-weight:normal;font-style:italic}
+ #ps-print .vr-print td strong{display:inline;margin-right:5pt}
+ #ps-print .vr-print .vr-line:only-of-type{display:inline}
+ #ps-print .vr-print td div+div,#ps-print .vr-print .vr-line+.vr-line{margin-top:2pt}
+ #ps-print .vr-print thead{display:table-header-group}
+}

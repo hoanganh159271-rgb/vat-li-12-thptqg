@@ -22,7 +22,7 @@ const fold=v=>String(v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/
 function btn(act,txt,kind='',val=''){return `<button type="button" class="vb ${kind}" data-v="${act}" data-which="${esc(val)}">${txt}</button>`}
 function goLesson(id,label='Bắt đầu viết',cls='primary'){return btn('lesson',label,cls,id)}
 function nav(){
- const current=tab==='de'&&/(^de-luyen|-luyen-)/.test(shelfPage)?'de-luyen':tab==='compose'?'hoc':tab==='result'?'mine':tab;const tabs=[['hoc','Lộ trình'],['de','Kho đề'],['de-luyen','Luyện từng câu'],['mine','Bài của mình'],['words','Sổ diễn đạt'],['key','Cách chấm'],['test','Phòng thi']];
+ const current=tab==='de'&&/(^de-luyen|-luyen-)/.test(shelfPage)?'de-luyen':tab==='compose'?'hoc':tab==='result'?'mine':tab;const tabs=[['hoc','Lộ trình'],['de','Kho đề'],['de-luyen','Luyện từng câu'],['mine','Bài của mình'],['words','Sổ diễn đạt'],['key','Thang điểm'],['test','Phòng thi']];
  const shorts={'de-luyen':'Luyện câu',mine:'Bài viết',words:'Diễn đạt',test:'Thi thử'};
  return `<nav class="vnav" aria-label="Các mục Ngữ văn">${tabs.map(([id,name])=>btn('tab',shorts[id]?'<span class="vl-full-label">'+name+'</span><span class="vl-small-label">'+shorts[id]+'</span>':name,current===id?'on':'',id)).join('')}<button type="button" class="vb vl-font" data-v="fontsize" aria-pressed="${!!s.large}" aria-label="Dùng chữ lớn cho nội dung bài học">Chữ lớn</button></nav>`
 }
@@ -74,33 +74,20 @@ function wordResults(){
 }
 function verbs(){
  const tasks=[
- ['Chỉ ra, xác định','Đọc danh từ sau động từ. Nếu đề hỏi ngôi kể, trả lời ngôi kể và chỉ dấu xưng hô. Khi đề chỉ yêu cầu liệt kê, dừng sau khi đủ số ý.','c3'],
+ ['Chỉ ra, xác định','Đọc danh từ sau động từ. Nếu đề chỉ hỏi ngôi kể, gọi tên ngôi. Nếu hỏi dấu hiệu, dẫn đại từ trong lời kể, tách khỏi lời thoại. Khi đề chỉ yêu cầu liệt kê, dừng sau khi đủ số ý.','c3'],
  ['Giải thích, vì sao','Diễn lại cụm từ bằng lời của mình trong đúng hoàn cảnh. Đưa ra nguyên nhân và nói rõ tác động của nguyên nhân ấy.','c1'],
  ['Phân tích tác dụng','Chỉ đúng dấu hiệu. Thử bỏ hoặc thay nó. Cách đọc, hình dung hay cảm xúc nào mất đi? Gắn điều đó với ý của đoạn.','a3'],
  ['Nhận xét, đánh giá','Nêu nhận định trước, sau đó chỉ ra chi tiết làm căn cứ và giải thích vì sao nó thuyết phục. Tách luận điểm của tác giả với ý kiến của mình.','a4'],
  ['So sánh','Chọn một tiêu chí chung. Đặt hai chi tiết cạnh nhau, chỉ ra điểm gặp gỡ, nét riêng và căn cứ tạo nên khác biệt.','c5'],
  ['Đề xuất cách làm','Nêu ai làm, làm gì, bằng cách nào và vì sao có tác dụng. Thử bằng một tình huống có trở ngại thật.','c2'],
  ['Viết đoạn phân tích','Xác định đúng một phương diện. Chọn hai chi tiết theo mạch biến đổi và lí giải chúng ngay trong một đoạn liền.','a2'],
+ ['Bàn về, sự cần thiết, cách thức','“Bàn về” cho phép xem xét nhiều mặt. “Sự cần thiết” tập trung vào lí do và hệ quả nếu thiếu. “Cách thức” cần hành động, người thực hiện và tác dụng cụ thể.','a6'],
+ ['Từ đó, qua đó','Đánh dấu hai động từ. Trả lời vế đầu bằng căn cứ trong văn bản. Từ căn cứ ấy, nêu đúng nhận xét hoặc liên hệ mà vế sau yêu cầu.','c1'],
  ['Viết bài nghị luận','Tách vấn đề thành các ý cần chứng minh. Mỗi phần triển khai một nhận định có dẫn chứng và phân tích. Kết bài trở lại điều vừa chứng minh.','b4']
  ];
  return detail('Đề hỏi gì, cần trả lời đến đâu?',tasks.map(([t,d,id])=>`<h4>${t}</h4><p>${d}</p>${goLesson(id,'Thử với một câu →','link')}`).join(''))
 }
-function key(){
- const read=[['Câu 1 · 0,5','Xác định thông tin','Tách nơi lưu giữ và vật mang chữ. Nếu chỉ kể tên địa điểm, câu này có thể thiếu một phần ý.'],['Câu 2 · 0,5','Chọn đúng bằng chứng','Trích đúng câu hoặc chỉ đúng vị trí theo hướng dẫn chấm của đề này. Chép lẫn một câu kề bên có thể mất điểm.'],['Câu 3 · 1,0','Giải nghĩa theo ngữ cảnh','Hai hình ảnh, mỗi hình ảnh 0,5. Một bên là giá trị bị giới hạn tiếp cận, bên kia là sức thúc đẩy phát triển. Chỉ gọi tên ẩn dụ chưa trả lời câu hỏi.'],['Câu 4 · 1,0','Nhận xét quan hệ lập luận','Luận đề và luận điểm chiếm 0,25. Phần nhận xét chiếm 0,75. Nêu quan hệ bao quát, cách triển khai cụ thể và thái độ tác giả.'],['Câu 5 · 1,0','Liên hệ có lí giải','Làm rõ khái niệm, nói AI hỗ trợ gì, rồi chỉ ra người học kiểm chứng và phát triển ý tưởng mới ra sao.']];
- return `<div class="vcols"><section><h2>Đọc hướng dẫn chấm năm 2026</h2><p>Đề chính thức năm 2026 dùng văn bản nghị luận ở phần đọc hiểu, đoạn nghị luận xã hội và bài phân tích thơ ở phần viết. Các mức điểm dưới đây chỉ áp dụng cho đề đó.</p>
- <div class="vl-scores" aria-label="Chuyển tới từng phần của thang điểm">${['Đọc hiểu','Đoạn văn','Bài văn'].map((n,i)=>`<button type="button" data-v="jumpkey" data-which="${i}"><span>${n}</span><strong>${[4,2,4][i]} đ</strong></button>`).join('')}</div>
- ${verbs()}<h3 id="vl-k0" tabindex="-1">Đọc hiểu · 4 điểm</h3>${read.map(([n,t,b])=>detail(n+' · '+t,'<p>'+b+'</p>',n.includes('4 ·'))).join('')}
- <h3 id="vl-k1" tabindex="-1">Đoạn khoảng 200 chữ · 2 điểm</h3>${tags(['Nội dung 1,25 điểm gồm xác định đúng vấn đề (0,25) và trình bày các giải pháp (1,0).','Lập luận 0,5 điểm. Cho thấy quan điểm và ít nhất một bằng chứng đủ sức thuyết phục.','Hình thức, ngôn ngữ 0,25 điểm. Viết thành một đoạn, diễn đạt rõ, kiểm tra chính tả.'])}
- <h3 id="vl-k2" tabindex="-1">Bài khoảng 600 chữ · 4 điểm</h3>${tags(['Nội dung 2,5 điểm. Định hướng đọc (0,25), phân tích hai chặng tâm trạng của lá trước và khi chú bé xuất hiện (0,75 mỗi chặng), đánh giá (0,5), liên hệ (0,25).','Phân tích và lập luận 0,75 điểm. Chọn hình ảnh tiêu biểu, cho thấy quan hệ giữa các hình ảnh rồi rút ra ý nghĩa.','Hình thức và ngôn ngữ 0,75 điểm. Kiểm tra bố cục, dung lượng, độ sáng rõ và trình bày.'])}
- <p class="vquote">Năm 2026, cách diễn đạt tương đương có căn cứ được chấp nhận. Hãy đọc động từ của từng câu. Không mặc định đề sau sẽ giữ nguyên dạng ngữ liệu hay cách chia ý.</p></section>
- <aside><section class="vbox"><h3>Nguồn đối chiếu</h3><p>Mở tài liệu công khai khi có mạng.</p>
- <a class="vlink" href="https://xaydungchinhsach.chinhphu.vn/thi-tot-nghiep-thpt-2026-de-thi-mon-ngu-van-11926061110312488.htm" target="_blank" rel="noopener">Đề tốt nghiệp 2026 ↗</a>
- <a class="vlink" href="https://xdcs.cdnchinhphu.vn/446259493575335936/2026/6/20/1-huong-dan-cham-ngu-van-17819154046151659629261.pdf" target="_blank" rel="noopener">Hướng dẫn chấm của Bộ ↗</a>
- <a class="vlink" href="https://xdcs.cdnchinhphu.vn/446259493575335936/2026/6/20/1-huong-dan-cham-rubric-17819154977311669234157.pdf" target="_blank" rel="noopener">Bảng tiêu chí phần viết ↗</a>
- </section><section class="vbox"><h3>Luyện cả hai chiều</h3><p>Một số đề luyện có đoạn phân tích văn học và bài nghị luận xã hội. Chọn dàn ý theo đúng câu lệnh.</p>${btn('tab','Luyện theo từng dạng →','link','de-luyen')}</section></aside></div>`
-}
-
-
+function key(){return VanReference.render(verbs())}
 function revision(l,w){
  const missing=l.checks.filter((_,i)=>!w.checked.includes(i));
  if(!w.checked.length)return 'Đọc lần lượt từng tiêu chí. Gạch chân câu trong bài chứng minh bạn đã làm được điều đó.';
@@ -114,6 +101,7 @@ function compose(){
  return `<div class="vhead">${btn('tab','← Chuyên đề','link','hoc')}${scan(l.pages)}</div><div class="vcols writing">
  <section><span class="veye">${sections[l.kind]} · ${esc(l.skill)}</span><h2>${esc(l.title)}</h2>
  <div class="vquote">${esc(l.context)}</div><h3 class="vs-prompt">${VanStudy.cueWords(l.prompt)}</h3>
+ ${VanGuide.lesson(l,s)}
  ${detail('1. Tìm ý từ đề',`<div class="vsteps">${prompts.map((t,i)=>`<label>${t}<textarea rows="2" data-plan="${i}" placeholder="Ghi một ý ngắn…">${esc(w.plan[i])}</textarea></label>`).join('')}</div>`,!ready)}
  <div class="vhead"><h3>2. Bài viết của bạn</h3><small id="vcount">${count(w.draft)} chữ</small></div>
  <textarea id="vdraft" aria-label="Bài viết của bạn" placeholder="Viết thử trước khi đối chiếu…" rows="${l.kind==='doc'?7:12}">${esc(w.draft)}</textarea>
@@ -126,7 +114,7 @@ function compose(){
  ${w.edits.length?detail('Các lần viết trước ('+w.edits.length+')',w.edits.slice().reverse().map(r=>`<h4>${new Date(r.at).toLocaleString('vi-VN')} · ${r.n}/${l.checks.length} tiêu chí</h4><div class="vtext">${esc(r.body)}</div>${r.missing?.length?'<strong>Cần luyện thêm</strong>'+tags(r.missing,'ul'):''}`).join('')):''}</div></section>
  <aside class="vs-side"><section class="vbox"><div class="vs-side-picture">${VanScene(LESSON_MAPS[l.id].scene)}</div><span class="veye">GỢI Ý SUY LUẬN</span>${tags(l.steps)}<div class="vcaution">${esc(l.trap)}</div></section>
  ${n?detail('Từ vở của bạn · tr. '+esc(n.pages),'<p>'+esc(n.evidence)+'</p><strong>'+esc(n.exercise)+'</strong>',true):''}
- ${detail('Dàn ý gợi mở',VanStudy.lesson(l),true)}${detail('Cách diễn đạt',l.phrases.map(p=>phrase(p,l)).join(''))}<a class="vlink" href="${shelf.url(shelf.get(LESSON_MAPS[l.id].scene))}">Đọc trọn đề liên quan →</a>
+ ${detail('Dàn ý gợi mở',VanStudy.lesson(l))}${detail('Cách diễn đạt',l.phrases.map(p=>phrase(p,l)).join(''))}<a class="vlink" href="${shelf.url(shelf.get(LESSON_MAPS[l.id].scene))}">Đọc trọn đề liên quan →</a>
  <small>Bài luyện và cách viết tham khảo do hệ thống biên soạn.</small></aside></div>`
 }
 function report(msg){let box=host.querySelector('#v-alert');box.hidden=false;box.textContent=msg;box.scrollIntoView({block:'nearest'})}
@@ -154,12 +142,15 @@ function exam(){
 }
 let viewing=0;
 function result(){
- const r=s.results[viewing],test=shelf.get(r.id);return `<div class="vhead"><div><span class="veye">TỰ CHẤM THEO TỪNG Ý</span><h2>${esc(test.title)}</h2></div>${btn('tab','← Phòng thi','link','test')}</div><div class="vbox"><h3 id="vtot">Đã ghi nhận ${fmt(score(r))}/10 điểm</h3><p>Đây là điểm bạn tự đánh giá theo đề luyện. Các ô chưa chọn tạm tính 0. Hãy đối chiếu cả những cách diễn đạt tương đương.</p><div class="vactions">${btn('paper','Tải bài thi')}<a class="vb" href="${shelf.url(test,'dan')}">Xem trọn dàn ý</a><a class="vb" href="${shelf.url(test,'mau')}">Xem bài mẫu</a></div></div>
+ const r=s.results[viewing],paper=shelf.get(r.id),test=VanRubrics.previous(paper,r);
+ if(s.test&&(s.test.id||'sach')===paper.id)return '<p class="vcaution">Đề đang thi. Nộp bài để xem lại kết quả và hướng dẫn chấm.</p>'+btn('tab','Tiếp tục thi','primary','test');
+ return `<div class="vhead"><div><span class="veye">TỰ CHẤM THEO TỪNG Ý</span><h2>${esc(test.title)}</h2></div>${btn('tab','← Phòng thi','link','test')}</div><div class="vbox"><h3 id="vtot">Đã ghi nhận ${fmt(score(r))}/10 điểm</h3><p>Đây là điểm bạn tự đánh giá theo đề luyện. Các ô chưa chọn tạm tính 0. Hãy đối chiếu cả những cách diễn đạt tương đương.</p><div class="vactions">${btn('paper','Tải bài thi')}<a class="vb" href="${shelf.url(test,'dan')}">Xem trọn dàn ý</a><a class="vb" href="${shelf.url(test,'mau')}">Xem bài mẫu</a></div></div>
+ ${test!==paper?'<p class="vquote">Bài này giữ điểm và tiêu chí của lần nộp trước. <a href="'+shelf.url(paper,'cham')+'">Xem thang mới</a></p>':''}
  ${VanExamPlus.summary(r,test)}${detail('Đọc lại ngữ liệu',`<div class="vtext">${esc([test.text,...new Set(test.extra||[])].filter(Boolean).join('\n\n'))}</div>`)}
- ${test.items.map(([title,pts,criteria],i)=>detail(esc(shelf.label(test,i))+' · '+fmt(pts)+' điểm · '+count(r.answers[i])+' chữ',`<h3 class="exam-prompt">${esc(title)}</h3><div class="vquote">${esc(r.answers[i]||'Chưa trả lời')}</div>${criteria.map(([name,max,hint],j)=>`<label class="vcriterion"><span><strong>${esc(name)}</strong><small>${esc(hint)}</small></span><select aria-label="${esc(name)}" data-point="${i*10+j}" ${r.answers[i]?.trim()?'':'disabled'}><option value="">${r.answers[i]?.trim()?'Chưa chấm':'Bỏ trống · 0'}</option>${Array.from({length:Math.round(max*4)+1},(_,k)=>`<option value="${k/4}" ${r.answers[i]?.trim()&&r.points[i*10+j]===k/4?'selected':''}>${fmt(k/4)} / ${fmt(max)}</option>`).join('')}</select></label>`).join('')}${detail('Xem dàn ý',shelf.outline(test,i))}${detail('Xem lời giải minh họa',VanStudy.resultText(test,i))}`,i===0)).join('')}`
+ ${test.items.map(([title,pts,criteria],i)=>detail(esc(shelf.label(test,i))+' · '+fmt(pts)+' điểm · '+count(r.answers[i])+' chữ',`<h3 class="exam-prompt">${esc(title)}</h3><div class="vquote">${esc(r.answers[i]||'Chưa trả lời')}</div>${VanGuide.assessment(test,i,r)}${VanGuide.guide(test,i)}${VanLab.warning(test,i)}${detail('Xem dàn ý',shelf.outline(test,i))}${detail('Xem lời giải minh họa',VanStudy.resultText(test,i))}`,i===0)).join('')}`
 }
 function submit(){
- if(!s.test)return;clearInterval(timer);s.results.unshift({id:s.test.id||"sach",at:Date.now(),answers:s.test.answers,points:[]});s.test=null;save();viewing=0;tab='result';render(true)
+ if(!s.test)return;clearInterval(timer);s.results.unshift({id:s.test.id||"sach",at:Date.now(),answers:s.test.answers,points:[],rubric:VanRubrics.version});s.test=null;save();viewing=0;tab='result';render(true)
 }
 function render(up=false){
  if(!host)return;clearInterval(timer);
@@ -213,7 +204,7 @@ function click(e){
   if(!save())return;render();report(w.next?'Đã lưu. Ôn lại vào '+new Date(w.next).toLocaleDateString('vi-VN')+'.':'Bạn đã hoàn tất bốn mốc ôn.');return
  }
  if(v==='psfilter'){shelf.change(id,host,s);return}
- if(v==='psprint'){shelf.print(shelfPage);return}
+ if(v==='psprint'||v==='psrubric'){shelf.print(shelfPage,v==='psrubric');return}
  if(v==='psstart'||v==='start'){
   if(!s.test){
    const p=shelf.get(v==='start'?'sach':id);
@@ -235,7 +226,7 @@ function click(e){
 function edit(e){
  const t=e.target,d=t.dataset;
  if(VanLab.input(t,s,save))return;
- if(t.matches('[data-vscore]')){VanStudy.score(t);VanLab.score(t,s,save);return}
+ if(t.matches('[data-vscore]')){VanLab.score(t,s,save);return}
  if(t.id==='ps-search'){shelf.search(t.value,host,s);return}
  if(t.id==='vw-search'){qry=t.value;host.querySelector('#vwords').innerHTML=wordResults();return}
  if(t.id==='vexam'&&s.test){if(s.test.end<=Date.now()){submit();return}
@@ -243,7 +234,7 @@ function edit(e){
  else if(t.id==='vdraft'){const w=work(lesson.id);w.draft=t.value;if(w.show&&(w.draft.trim().length<10||(w.done&&w.last!==t.value.trim()))){w.show=false;w.checked=[];host.querySelector('#vfeedback').hidden=true;host.querySelectorAll('#vfeedback details').forEach(box=>box.open=false);host.querySelectorAll('[data-check]').forEach(b=>b.checked=false);host.querySelector('#vnext').innerHTML=revision(lesson,w);host.querySelector('#vscore').textContent='0/'+lesson.checks.length+' tiêu chí';host.querySelector('[data-v="finish"]').textContent='Lưu lần viết và hẹn ôn'}}
  else if(d.plan!=null)work(lesson.id).plan[+d.plan]=t.value;
  else if(d.check!=null){const w=work(lesson.id);w.checked=Array.from(host.querySelectorAll('[data-check]:checked'),el=>+el.dataset.check);host.querySelector('#vnext').innerHTML=revision(lesson,w);host.querySelector('#vscore').textContent=w.checked.length+'/'+lesson.checks.length+' tiêu chí'}
- else if(d.point!=null){let r=s.results[viewing];r.points[+d.point]=t.value===''?null:+t.value;VanExamPlus.rescore(host,r,shelf.get(r.id));host.querySelector('#vtot').textContent='Đã ghi nhận '+fmt(score(r))+'/10 điểm'}
+ else if(d.point!=null){let r=s.results[viewing];r.points[+d.point]=t.value===''?null:+t.value;VanGuide.score(t.closest('.vs-rubric'));VanExamPlus.rescore(host,r,VanRubrics.previous(shelf.get(r.id),r));host.querySelector('#vtot').textContent='Đã ghi nhận '+fmt(score(r))+'/10 điểm'}
  else return;
  if(['vdraft','vexam'].includes(t.id))host.querySelector('#vcount').textContent=count(t.value)+' chữ';
  const note=host.querySelector('#vsaved');const ok=save();if(note)note.textContent=ok?'Đã lưu trên máy':'Không lưu được'

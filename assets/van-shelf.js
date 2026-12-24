@@ -23,10 +23,11 @@ function crossLinks(p,k,i){
  return `<div class="vs-cross"><a href="${VanLab.path(p,i)}">${VanStudy.icon("write",16)} Viết thử</a>${Object.entries(pages).filter(([t])=>t!=='doc'&&t!==k).map(([t,n])=>`<a href="${focused(p,t,i)}">${VanStudy.icon(t,16)} ${n}</a>`).join('')}</div>`
 }
 function block(p,k,i,printing,s){
- if(k==='doc')return (passage(p,i)?text(passage(p,i)):'')+prompt(p,i);
+ const taking=s?.test&&(s.test.id||'sach')===p.id;
+ if(k==='doc')return (passage(p,i)?text(passage(p,i)):'')+prompt(p,i)+(printing||taking?'':VanGuide.guide(p,i));
  const data=k==='dan'?outline(p,i):k==='mau'?VanStudy.resultText(p,i):VanStudy.criteria(p,i);
  const original=!printing?`<details class="vs-origin"><summary>Đọc lại ngữ liệu</summary><div class="vbody">${passage(p,i)?text(passage(p,i)):''}${text(p.text)}</div></details>`:'';
- return prompt(p,i)+original+data+(k==='dan'&&!printing?VanLab.warning(p,i):'')+(k==='dan'&&!printing?VanStudy.quiz(p,i,s):'')
+ return prompt(p,i)+original+(k==='dan'?VanGuide.guide(p,i,true):'')+data+(k==='cham'&&!printing?VanGuide.guide(p,i)+VanLab.warning(p,i):'')+(k==='dan'&&!printing?VanLab.warning(p,i):'')+(k==='dan'&&!printing?VanStudy.quiz(p,i,s):'')
 }
 function contents(p,k,focus=null,s=null,printing=false){
  return (k==='doc'&&p.text?.trim()?`<section class="ps-source"><h3>Ngữ liệu</h3>${text(p.text)}</section>`:'')+p.items.map((q,i)=>{
@@ -67,18 +68,18 @@ function view(route,s){
  const taking=s.test&&get(s.test.id)?.id===id;
  const lock=taking&&k!=='doc';
  const controls=full(p)?(s.test?`<button class="vb primary" data-v="tab" data-which="test">${taking?'Tiếp tục thi':'Về đề đang làm'} →</button>`:`<button class="vb primary" data-v="psstart" data-which="${id}">Thi thử ${p.minutes||120} phút</button>`):'';
- return `<div class="ps"><div class="vhead"><a class="vb link" href="${url()}">← Kho đề</a><div class="vactions">${!taking?'<button class="vb" data-v="psprint">In / lưu PDF</button>':''}${controls}</div></div>
+ return `<div class="ps"><div class="vhead"><a class="vb link" href="${url()}">← Kho đề</a><div class="vactions">${!taking?'<button class="vb" data-v="psprint">In / lưu PDF</button>':''}${k==='cham'&&!taking?'<button class="vb" data-v="psrubric">In riêng đáp án</button>':''}${controls}</div></div>
  <article class="ps-sheet"><div class="ps-top"><div><span class="veye">${nfo(p)}</span><h2>${e(p.title)}</h2><p>${e(p.source)}</p></div><div class="vs-header-image">${VanScene(p.id)}</div></div>
  <nav class="ps-tabs" aria-label="Nội dung của đề">${Object.entries(pages).map(([t,n])=>`<a href="${focused(p,t,focus)}" ${k===t?'aria-current="page"':''}>${VanStudy.icon(t)}${n}</a>`).join('')}</nav>
- <div class="ps-paper">${lock?'<p class="vcaution">Bạn đang thi đề này. Hãy nộp bài để mở phần đối chiếu.</p>':`${focus!==null?VanGenres.context(p,focus==='dh'?0:focus,s):''}<details class="vs-info"><summary>Nguồn và cách tính điểm</summary><div class="vbody"><p>${e(p.note)}</p>Chấp nhận cách diễn đạt khác có căn cứ và đúng yêu cầu.</div></details>
+ <div class="ps-paper">${lock?'<p class="vcaution">Bạn đang thi đề này. Hãy nộp bài để mở phần đối chiếu.</p>':`${focus!==null?VanGenres.context(p,focus==='dh'?0:focus,s):''}${taking?'':'<details class="vs-info"><summary>Nguồn và cách tính điểm</summary><div class="vbody">'+VanGuide.source(p)+'</div></details>'}
  ${(k!=='doc'||focus!==null)&&p.items.length>1?`<nav class="ps-jump" aria-label="Chọn câu"><a href="${url(p,k)}" ${focus===null?'aria-current="true"':''}>Tất cả</a>${VanGenres.hasReading(p)&&p.items.length>5?`<a href="${focused(p,k,'dh')}" ${focus==='dh'?'aria-current="true"':''}>Đọc hiểu</a>`:''}${p.items.map((x,i)=>`<a href="${focused(p,k,i)}" ${focus===i?'aria-current="true"':''}>${e(label(p,i))}</a>`).join('')}</nav>`:''}
- ${k==='cham'?'<small class="vs-disclaimer">Tự đối chiếu theo điểm tối đa của từng ý. Chấp nhận cách diễn đạt tương đương có căn cứ.</small>':''}${contents(p,k,focus,s)}`}</div></article>
+ ${k==='cham'?'<small class="vs-disclaimer">Thang điểm tham khảo cho đề này. Chọn mức đạt được trong cột Tự chấm. Các phần viết có thể triển khai theo hướng khác nếu thuyết phục.</small>':''}${contents(p,k,focus,s)}`}</div></article>
  <div class="ps-bottom"><a class="vb" href="${url()}">← Kho đề</a>${k==='mau'?`<a class="vb primary" href="${focused(p,'doc',focus)}">Đọc lại đề ↑</a>`:`<a class="vb primary" href="${focused(p,Object.keys(pages)[Object.keys(pages).indexOf(k)+1],focus)}">${Object.values(pages)[Object.keys(pages).indexOf(k)+1]} →</a>`}</div></div>`
 }
-function print(route){
+function print(route,onlyRubric=false){
  const p=get(route.split('-')[1]),box=document.createElement('section');
  box.id='ps-print';box.className='van ps';
- box.innerHTML=`<h1>${e(p.title)}</h1><p>${e(p.source)} · ${nfo(p)}</p><p>${e(p.note)}</p>`+Object.entries(pages).map(([k,name])=>`<div class="ps-part"><h2>${name}</h2>${contents(p,k,null,null,true)}</div>`).join('');
+ box.innerHTML=onlyRubric?VanGuide.printKey(p):`<h1>${e(p.title)}</h1><p>${e(p.source)} · ${nfo(p)}</p><p>${e(p.note)}</p><p>Thang điểm tham khảo · Chấp nhận cách diễn đạt tương đương, có căn cứ. Câu sai hoặc bỏ trống được 0 điểm.</p>`+Object.entries(pages).map(([k,name])=>`<div class="ps-part"><h2>${name}</h2>${contents(p,k,null,null,true)}</div>`).join('');
  box.querySelectorAll("details").forEach(el=>el.open=true);document.body.append(box);try{window.print()}finally{box.remove()}
 }
 window.VanShelf={get,full,view,url,label,outline,passage,print,

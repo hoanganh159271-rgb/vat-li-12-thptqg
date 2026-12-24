@@ -28,8 +28,8 @@ function rows(s){
   let missing=[];
   if(exam){
    if(!exam.answers[i]?.trim())missing=['Còn bỏ trống trong lần thi gần nhất'];
-   else missing=criteria.filter(([,pt],j)=>exam.points[10*i+j]!=null&&exam.points[10*i+j]<pt).map(a=>a[0])
-  }else if(graded)missing=criteria.filter((_,j)=>!w.checks?.includes(j)).map(a=>a[0]);
+   else missing=VanRubrics.previous(p,exam).items[i][2].filter(([,pt],j)=>exam.points[10*i+j]!=null&&exam.points[10*i+j]<pt).map(a=>a[0])
+  }else if(graded)missing=VanRubrics.previous(p,w).items[i][2].filter((_,j)=>!w.checks?.includes(j)).map(a=>a[0]);
   if(!missing.length&&!graded&&w.redo)missing=['Cần đối chiếu bản vừa sửa'];
   return {...q,w,missing,exam,all:true,nhap:draft&&!graded,sua:!!missing.length,ghim:!!w.pin,xong:graded}
  })
@@ -80,10 +80,12 @@ function words(x){
  return count(x.w.draft)+' chữ'+(target?' · Đề yêu cầu khoảng '+target+' chữ':'')
 }
 function feedback(x){
- const {w,criteria,pts}=x;
- if(!w.done)return w.redo?'Bạn đã sửa bài. Rà lại các ô bên trên trước khi ghi nhận.':'Đánh dấu những tiêu chí bạn đã đáp ứng. Điểm do bạn tự đối chiếu.';
+ const {w,pts}=x;
+ if(!w.done)return w.redo?'Bạn đã sửa bài. Rà lại các mức điểm bên trên trước khi ghi nhận.':'Đối chiếu từng ý với câu bạn đã viết. Các mục chưa chọn tạm tính 0 điểm.';
+ const criteria=VanRubrics.previous(x.p,w).items[x.i][2];
  const missing=criteria.filter((_,j)=>!w.checks?.includes(j));
- const points=pts-missing.reduce((v,a)=>a[1]+v,0);
+ const points=w.levels?w.levels.reduce((a,b)=>a+b,0):pts-missing.reduce((v,a)=>a[1]+v,0);
+ if(w.rubric!==VanRubrics.version)return `Lần trước bạn tự chấm ${fmt(points)}/${fmt(pts)} theo thang cũ. Bài viết vẫn được giữ. Hãy rà lại theo các tiêu chí mới ở trên.`;
  return `Đã ghi nhận ${fmt(points)}/${fmt(pts)} điểm. ${missing.length?'Ưu tiên sửa ý “'+missing[0][0]+'”.':'Bạn đã đánh dấu đủ ý. Thử rút gọn một câu mà vẫn giữ rõ lập luận.'}`
 }
 
@@ -97,11 +99,12 @@ function practice(route,s){
  <div class="vl-quote-row">${btn('quote','Trích vào bài')}<small role="status">Bôi đen chi tiết cần dẫn rồi bấm nút.</small></div>
  <div class="vl-source" tabindex="0">${src.map((t,j)=>`${extra?'<b>'+(j?'Văn bản chung':'Ngữ liệu kèm câu')+'</b>':''}<div class="vtext">${esc(t)}</div>`).join('')}</div></details>
  <div class="vl-write">${exam?.answers[i]?.trim()?`<details><summary>Xem lại bài thi gần nhất</summary><div class="vbody"><div class="vtext">${esc(exam.answers[i])}</div></div></details>`:''}
- <details ${w.plan&&!w.draft?'open':''}><summary>1. Gạch ý trước khi viết</summary><div class="vbody"><label for="vl-plan">${pts>=2?'Luận điểm chính → Dẫn chứng → Phân tích → Nhận xét':'Động từ yêu cầu → Chi tiết → Điều cần trả lời'}</label><textarea id="vl-plan" rows="3" placeholder="Thử ghi ba ý ngắn…">${esc(w.plan)}</textarea><details><summary>Gợi ý bằng sơ đồ</summary>${VanStudy.flow(VAN_MAPS[p.id][i])}</details></div></details>
+ ${VanGuide.guide(p,i)}<details ${w.plan&&!w.draft?'open':''}><summary>1. Gạch ý trước khi viết</summary><div class="vbody"><label for="vl-plan">${pts>=2?'Luận điểm chính → Dẫn chứng → Phân tích → Nhận xét':'Động từ yêu cầu → Chi tiết → Điều cần trả lời'}</label><textarea id="vl-plan" rows="3" placeholder="Thử ghi ba ý ngắn…">${esc(w.plan)}</textarea><details><summary>Gợi ý bằng sơ đồ</summary>${VanStudy.flow(VAN_MAPS[p.id][i])}</details></div></details>
  <div class="vbox"><div class="vhead"><label for="vl-draft"><b>2. Viết câu trả lời</b></label><small class="vl-count">${words(x)}</small></div>
  <textarea id="vl-draft" rows="${pts>=2?10:6}" placeholder="Viết bằng lời của bạn…">${esc(w.draft)}</textarea>
  <div class="vhead"><small class="vl-save" role="status">${w.at?'Đã lưu trên máy':'Tự lưu trên trình duyệt'}</small>${btn('compare','Tự đối chiếu ↓','','primary')}</div></div>
  <details class="vl-review" ${w.done?'open':''}><summary>3. Đối chiếu và sửa bài</summary><div class="vbody">
+ <details class="vs-info"><summary>Nguồn và cách tính điểm</summary><div class="vbody">${VanGuide.source(p)}</div></details>
  ${VanStudy.criteria(p,i)}<p class="vl-feedback" role="status">${esc(feedback(x))}</p>${btn('done','Ghi nhận tự chấm','','primary')}
  ${warning(p,i)}<details><summary>Xem dàn ý</summary><div class="vbody">${VanStudy.outline(p,i)}</div></details>
  <details><summary>Đọc bài mẫu</summary><div class="vbody">${VanStudy.resultText(p,i)}</div></details></div></details></div></div>
@@ -109,20 +112,35 @@ function practice(route,s){
 }
 function restore(host,s){
  for(const box of host.querySelectorAll('.vs-rubric[data-qid]')){
-  const ck=s.lab?.[box.dataset.qid]?.checks;
-  if(!ck?.length)continue;
-  const inputs=box.querySelectorAll('[data-vscore]');inputs.forEach((t,j)=>t.checked=ck.includes(j));
-  if(inputs.length)VanStudy.score(inputs[0]);
+  const w=s.lab?.[box.dataset.qid];
+  if(w?.rubric!==VanRubrics.version)continue;
+  box.querySelectorAll('[data-vscore]').forEach((el,j)=>{
+   if(el.type==='checkbox')el.checked=w.checks?.includes(j)||false;
+   else el.value=w.selected?.[j]?String(w.levels[j]):'';
+  });
+  VanGuide.score(box)
  }
+ for(const box of host.querySelectorAll('[data-assess]'))VanGuide.score(box)
+}
+function readMarks(box,w){
+ const els=[...box.querySelectorAll('[data-vscore]')];
+ if(w.rubric!==VanRubrics.version&&(w.checks||w.done))w.previousMark={done:w.done,checks:w.checks};
+ w.rubric=VanRubrics.version;
+ w.levels=VanGuide.score(box);
+ w.selected=els.map(a=>a.type==='checkbox'?a.checked:a.value!=='');
+ w.checks=els.flatMap((a,j)=>w.levels[j]===Number(a.dataset.vscore)?[j]:[]);
 }
 function score(t,s,save){
  const box=t.closest('[data-qid]');if(!box)return;
  const w=ink(s,box.dataset.qid);
- w.checks=[...box.querySelectorAll('[data-vscore]')].flatMap((a,j)=>a.checked?[j]:[]);
+ readMarks(box,w);
  if(w.done){w.done=0;w.redo=true}
  const work=box.closest('.vl-work');
  if(work)work.querySelector('.vl-feedback').textContent=feedback({w});
- save()
+ if(!save())return;
+ const rem=box.querySelector('.vr-remind');
+ const missing=Array.from(box.querySelectorAll('tbody tr')).find(tr=>!tr.classList.contains('vr-full'));
+ rem.textContent=missing?'Xem lại mục “'+missing.querySelector('strong').textContent+'”. Các mục chưa chọn tạm tính 0 điểm.':'Đã đủ điểm tự chấm. Hãy kiểm tra lại căn cứ cho từng ý.';
 }
 function refresh(el,s,more=false){
  const root=el.closest('.vl-bank'),cat=root.dataset.cat,ls=rows(s);
@@ -162,7 +180,7 @@ function action(b,s,save){
  if(act==='compare'){review.open=true;review.scrollIntoView({block:'start'});review.querySelector('summary').focus({preventScroll:true});return}
  if(act==='done'){
   const x=all().find(q=>q.id===id);
-  w.done=w.at=Date.now();w.redo=false;
+  readMarks(root.querySelector('.vs-rubric'),w);w.done=w.at=Date.now();w.redo=false;
   const ok=save();if(!ok)w.done=0;
   root.querySelector('.vl-feedback').textContent=ok?feedback({...x,w}):'Không lưu được, hãy sao chép bài.'
  }

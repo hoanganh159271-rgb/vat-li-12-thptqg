@@ -27,7 +27,7 @@ function marked(txt,marks=[]){
  return html+e(txt.slice(pos))
 }
 function cueWords(t){
- const m=t.match(/(?<![\p{L}\p{N}])(?:[Vv]iết (?:một )?(?:đoạn|bài) văn|[Pp]hân tích|[Gg]iải thích|[Nn]hận xét|[Cc]hỉ ra|[Tt]rình bày|[Nn]êu|[Ss]o sánh|[Ll]í giải|[Vv]ì sao|[Ll]àm rõ|[Kk]hoảng \d+ (?:chữ|dòng))|[Đđ]ánh giá|[Đđ]ồng tình|[Xx]ác định/gu)||[];
+ const m=t.match(/(?<![\p{L}\p{N}])(?:[Ll]iệt kê|[Cc]hép lại|[Tt]ừ đó|[Qq]ua đó|[Vv]iết (?:một )?(?:đoạn|bài) văn|[Pp]hân tích|[Gg]iải thích|[Nn]hận xét|[Cc]hỉ ra|[Tt]rình bày|[Nn]êu|[Ss]o sánh|[Ll]í giải|[Vv]ì sao|[Ll]àm rõ|[Kk]hoảng \d+ (?:chữ|dòng))|[Đđ]ánh giá|[Đđ]ồng tình|[Xx]ác định/gu)||[];
  return marked(t,[...new Set(m)].slice(0,3))
 }
 function flow(m){
@@ -52,15 +52,9 @@ function visualSample(t,m){
 function resultText(p,i){
  const t=p.samples[i],full=p.originals?.[i];
  const html=full?`<details class="ps-long"><summary>Bản trong tài liệu · ${len(full)} chữ</summary><div class="vbody"><small>Bản này giữ cách triển khai và lời dẫn trong tài liệu. Khi viết, hãy bám dung lượng đề yêu cầu và chỉ dùng những trích dẫn đã kiểm chứng.</small><div class="vtext">${e(full).replace(/\[([^\]\n]{1,42})\]/g,'<strong>[$1]</strong>')}</div></div></details>`:'';
- return `<div class="ps-mtitle"><strong>${p.items[i][1]>=2?'Bản luyện viết':'Trả lời tham khảo'}</strong><small>Khoảng ${len(t)} chữ</small></div>${visualSample(t,lookup(p,i))}${html}`
+ return `<div class="ps-mtitle"><strong>${p.items[i][1]>=2?'Bản luyện viết':'Một cách diễn đạt'}</strong><small>Khoảng ${len(t)} chữ</small></div>${visualSample(t,lookup(p,i))}${html}`
 }
-const criteria=(p,i)=>{
- const [,pts,list]=p.items[i];
- return `<div class="vs-rubric" data-qid="${key(p,i)}"><div class="vs-bar"><b>${icon('cham')} Đối chiếu từng ý</b><output aria-live="polite">0 / ${fmt(pts)} điểm</output></div>
- <div class="vs-meter">${list.map(([,v])=>`<i style="flex:${v}"></i>`).join('')}</div>
- <small class="vs-screen">Đánh dấu ý đã viết đủ. Tổng này giúp bạn tự rà bài.</small>
- ${list.map(([title,v,why],j)=>`<div class="ps-criterion"><label><input type="checkbox" data-vscore="${v}"><strong>${e(title)}</strong><b>${fmt(v)} đ</b></label><p>${e(why)}</p></div>`).join('')}</div>`
-};
+const criteria=(p,i)=>VanGuide.assessment(p,i);
 function scheduleInfo(id,s){
  const r=s?.memory?.[id];
  if(!r)return '';
@@ -137,11 +131,7 @@ function action(b,s,save){
  }
 }
 function score(t){
- if(!t.matches('[data-vscore]'))return;
- const box=t.closest('.vs-rubric'),inputs=Array.from(box.querySelectorAll('[data-vscore]'));
- const pts=inputs.map(x=>Number(x.dataset.vscore));
- box.querySelectorAll('.vs-meter i').forEach((x,i)=>x.classList.toggle('checked',inputs[i].checked));
- box.querySelector('output').textContent=fmt(pts.reduce((n,x,i)=>n+(inputs[i].checked?x:0),0))+' / '+fmt(pts.reduce((a,b)=>a+b,0))+' điểm'
+ if(t.matches('[data-vscore]'))return VanGuide.score(t.closest('.vs-rubric'))
 }
 window.VanStudy={flow,icon,outline,criteria,resultText,cueWords,deck,memoryBanner,action,score,quiz:(p,i,s)=>question(key(p,i),lookup(p,i),s),
  lesson(l){const m=LESSON_MAPS[l.id];return flow(m)+structure(m,l.outline)+`<details class="vs-practice"><summary>${e(m.cue)}</summary><div class="vbody">${e(m.answer)}</div></details>`},
